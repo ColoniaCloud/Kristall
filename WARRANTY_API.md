@@ -550,8 +550,9 @@ la dirección de obra recortada igual que allá.
 
 ## 6. Flujo de UX sugerido (basado en las páginas equivalentes ya existentes dentro del CRM)
 
-El CRM ya tiene páginas internas (`/garantia/[token]` y `/garantia/[token]/reclamo`) con este flujo,
-que sirve de referencia directa para el sitio externo:
+El CRM tenía páginas propias (`/garantia/[token]` y `/garantia/[token]/reclamo`) con su API interna
+`/api/garantia/*`. Se retiraron en noviembre 2026: la única página de garantía es la de kristall-web, y el
+CRM redirige (308) cualquier `/garantia/*` a `CLIENT_PORTAL_URL` conservando el token. El flujo es:
 
 ### Pantalla 1 — Landing del token (`/garantia/:token` en tu sitio)
 1. Al cargar, hacé `GET /api/public/warranty/:token` (sin key, se puede llamar directo del frontend).
