@@ -2,13 +2,14 @@
 
 import { Trash2 } from 'lucide-react'
 import { useCart, type CartItem as CartItemType } from '@/lib/cart'
-import { getLinea } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { useTranslations } from 'next-intl'
 
 export default function CartItem({ item }: { item: CartItemType }) {
   const { updateQuantity, removeItem } = useCart()
   const t = useTranslations('cart')
 
+  const { getLinea } = useCatalogo()
   const linea = getLinea(item.lineaSlug)
 
   return (

@@ -533,7 +533,7 @@
     "code_label": "Code",
     "price_label": "Reference price",
     "price_roll": "{medida} roll",
-    "price_note": "Price in Argentine pesos. Subject to change; ask for installer pricing.",
+    "price_note": "Final price in Argentine pesos, VAT included. Subject to change; ask for installer pricing.",
     "price_on_request": "Ask for the price: add it to your quote or contact us.",
     "spec_thickness": "Thickness",
     "spec_roll": "Roll",

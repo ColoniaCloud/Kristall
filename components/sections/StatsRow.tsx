@@ -9,12 +9,14 @@
 import { useRef, useEffect } from 'react'
 import Image from 'next/image'
 import { Link } from '@/i18n/routing'
-import { LINEAS, lineaLogoSrc } from '@/lib/catalogo'
+import { lineaLogoSrc } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 
 // Duplicado para el loop infinito: el scroll resetea al llegar a la mitad.
-const loopedLineas = [...LINEAS, ...LINEAS]
 
 export default function StatsRow() {
+  const { lineas: LINEAS } = useCatalogo()
+  const loopedLineas = [...LINEAS, ...LINEAS]
   const scrollRef = useRef<HTMLDivElement>(null)
   const animRef = useRef<number>(0)
   const pausedRef = useRef(false)

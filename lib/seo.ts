@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { productoDestacadaSrc, lineaDestacadaSrc, productoNombre, type Producto, type Linea } from '@/lib/catalogo'
+import { productoDestacadaSrc, lineaDestacadaSrc, type Producto, type Linea } from '@/lib/catalogo'
 import { precioPublicoDe } from '@/lib/precios'
 
 const BASE = 'https://kristallfilm.com'
@@ -45,46 +45,132 @@ export function resolveProductImage(p: Producto): string {
   return existsOnDisk ? own : lineaDestacadaSrc(p.lineaSlug)
 }
 
+/** URL canónica de la ficha de un producto. */
+export function productUrl(p: Producto, locale: string): string {
+  return `${BASE}/${locale}/productos/lineas/${p.lineaSlug}/${p.codigo.toLowerCase()}`
+}
+
 /**
- * Nodo `Product` de schema.org para un producto, con URL propia a su página de ficha técnica.
- *
- * Devuelve `null` si el producto no tiene precio (lib/precios.ts): Google marca
- * como inválido todo `Product` sin `offers`, `review` ni `aggregateRating`, y
- * en Search Console eso aparecía como error en "Fragmentos de productos".
+ * Descripción en texto plano de un producto, para el JSON-LD y el feed de
+ * Google/Meta: la de su línea (editorial, i18n) más los datos técnicos.
  */
-export function productJsonLd(p: Producto, linea: Linea, locale: string) {
-  // Sin precio publicado no se emite `Product`: Google lo marca inválido sin `offers`.
+export function productDescription(p: Producto, linea: Linea, lineaTexto: string): string {
+  const specs = [
+    p.tecnologia,
+    p.vlt != null && `VLT ${p.vlt}%`,
+    p.ir != null && `IR ${p.ir}%`,
+    p.uvr != null && `UV ${p.uvr}%`,
+    p.espesor && `${p.espesor.valor} ${p.espesor.unidad}`,
+    p.garantiaAnios != null && `garantía ${p.garantiaAnios} años`,
+  ].filter(Boolean)
+  const base = lineaTexto || `Lámina ${linea.nombre} de Kristall Film.`
+  return specs.length ? `${base} ${specs.join(' · ')}.` : base
+}
+
+/**
+ * Nodo `Product` de schema.org para un producto, con URL propia a su ficha.
+ *
+ * Sigue lo que Google pide para «Fichas de productos» y listados de comercio
+ * (name, image, offers con price/priceCurrency/availability, brand, sku/mpn) y
+ * lo que Meta lee de los microdatos para su catálogo. No hay GTIN: Kristall es
+ * marca propia, así que el identificador es marca + MPN (el código Kristall).
+ *
+ * Devuelve `null` si el producto no tiene precio publicado: Google marca como
+ * inválido todo `Product` sin `offers`, `review` ni `aggregateRating`.
+ *
+ * Quedan afuera a propósito `shippingDetails` y `hasMerchantReturnPolicy`:
+ * Google los recomienda, pero son condiciones comerciales que el negocio tiene
+ * que definir; inventarlas sería publicar una promesa.
+ */
+export function productJsonLd(
+  p: Producto,
+  linea: Linea,
+  locale: string,
+  { nombre, descripcion }: { nombre: string; descripcion: string },
+) {
   const precio = precioPublicoDe(p)
   if (!precio) return null
 
-  const url = `${BASE}/${locale}/productos/lineas/${linea.slug}/${p.codigo.toLowerCase()}`
+  const url = productUrl(p, locale)
   const additionalProperty = [
-    p.vlt != null && { '@type': 'PropertyValue', name: 'VLT', value: `${p.vlt}%` },
-    p.ir != null && { '@type': 'PropertyValue', name: 'IR Rejection', value: `${p.ir}%` },
-    p.uvr != null && { '@type': 'PropertyValue', name: 'UV Rejection', value: `${p.uvr}%` },
-    p.garantiaAnios != null && { '@type': 'PropertyValue', name: 'Warranty', value: `${p.garantiaAnios} years` },
+    p.vlt != null && { '@type': 'PropertyValue', name: 'VLT', value: p.vlt, unitText: '%' },
+    p.ir != null && { '@type': 'PropertyValue', name: 'IR Rejection', value: p.ir, unitText: '%' },
+    p.uvr != null && { '@type': 'PropertyValue', name: 'UV Rejection', value: p.uvr, unitText: '%' },
+    p.espesor && { '@type': 'PropertyValue', name: 'Thickness', value: p.espesor.valor, unitText: p.espesor.unidad },
+    p.tecnologia && { '@type': 'PropertyValue', name: 'Technology', value: p.tecnologia },
+    precio.medida && { '@type': 'PropertyValue', name: 'Roll size', value: precio.medida },
   ].filter(Boolean)
 
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: productoNombre(p),
+    '@id': `${url}#product`,
+    name: nombre,
+    description: descripcion,
     sku: p.codigo,
+    mpn: p.codigo,
     url,
-    image: `${BASE}${resolveProductImage(p)}`,
+    image: [`${BASE}${resolveProductImage(p)}`],
     brand: { '@type': 'Brand', name: 'Kristall Film' },
-    category: linea.nombre,
+    category: googleProductCategory(p).ruta,
     ...(additionalProperty.length > 0 && { additionalProperty }),
     offers: {
       '@type': 'Offer',
       url,
-      price: precio.ars,
+      price: precio.ars.toFixed(2),
       priceCurrency: 'ARS',
-      availability: 'https://schema.org/InStock',
+      availability: p.disponible ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@type': 'Organization', name: 'Kristall Film' },
+      seller: { '@type': 'Organization', name: 'Kristall Film', url: BASE },
+      ...(p.garantiaAnios != null && {
+        warranty: {
+          '@type': 'WarrantyPromise',
+          durationOfWarranty: { '@type': 'QuantitativeValue', value: p.garantiaAnios, unitCode: 'ANN' },
+        },
+      }),
     },
   }
+}
+
+/**
+ * Etiquetas Open Graph de producto (`product:*`), las que lee el píxel y el
+ * rastreador de Meta para armar o completar el catálogo desde la página. Se
+ * renderizan como `<meta property>` en la page: React 19 las sube al <head>.
+ */
+export function productOpenGraphTags(p: Producto): Array<{ property: string; content: string }> {
+  const precio = precioPublicoDe(p)
+  const tags = [
+    { property: 'product:brand', content: 'Kristall Film' },
+    { property: 'product:retailer_item_id', content: p.codigo },
+    { property: 'product:condition', content: 'new' },
+    { property: 'product:availability', content: p.disponible ? 'in stock' : 'out of stock' },
+    { property: 'product:category', content: googleProductCategory(p).id },
+  ]
+  if (precio) {
+    tags.push(
+      { property: 'product:price:amount', content: precio.ars.toFixed(2) },
+      { property: 'product:price:currency', content: 'ARS' },
+    )
+  }
+  return tags
+}
+
+/**
+ * Categoría de la Google Product Taxonomy (la usan el feed, Merchant Center y
+ * Meta). IDs verificados contra taxonomy-with-ids.en-US.txt de Google:
+ * - 2534 Vehicles & Parts > … > Motor Vehicle Window Parts & Accessories (láminas de auto)
+ * - 913  Vehicles & Parts > … > Vehicle Maintenance, Care & Decor (PPF, protege la pintura)
+ * - 5989 Home & Garden > Decor > Window Treatments > Window Films (arquitectura)
+ */
+const TAXONOMIA = {
+  autos: { id: '2534', ruta: 'Vehicles & Parts > Vehicle Parts & Accessories > Motor Vehicle Parts > Motor Vehicle Window Parts & Accessories' },
+  ppf: { id: '913', ruta: 'Vehicles & Parts > Vehicle Parts & Accessories > Vehicle Maintenance, Care & Decor' },
+  arquitectura: { id: '5989', ruta: 'Home & Garden > Decor > Window Treatments > Window Films' },
+}
+
+export function googleProductCategory(p: Producto): { id: string; ruta: string } {
+  if (p.nicho === 'arquitectura') return TAXONOMIA.arquitectura
+  return p.lineaSlug === 'ppf' ? TAXONOMIA.ppf : TAXONOMIA.autos
 }
 
 /** Nodo `Organization` de schema.org para la marca Kristall Film (GEO / Knowledge Graph). */

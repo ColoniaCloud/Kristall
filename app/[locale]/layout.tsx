@@ -9,6 +9,8 @@ import GoogleAnalytics from '@/components/analytics/GoogleAnalytics'
 import type { Metadata } from 'next'
 import { fontsClassName } from '@/lib/fonts'
 import '../globals.css'
+import { CatalogoProvider } from '@/components/catalogo/CatalogoProvider'
+import { getCatalogo, serializarCatalogo } from '@/lib/catalogo-fuente'
 
 const organizationLd = {
   '@context': 'https://schema.org',
@@ -120,16 +122,19 @@ export default async function LocaleLayout({
   // [locale] tiene que llamarla también.
   setRequestLocale(locale)
   const messages = await getMessages()
+  const catalogo = serializarCatalogo(await getCatalogo())
   return (
     <html lang={locale} className={fontsClassName}>
       <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider messages={messages}>
+          <CatalogoProvider catalogo={catalogo}>
           <Header />
           {/* relative+z-10+bg opaco: <main> se desliza por encima del footer y lo
               "descubre" al llegar al final (efecto cortina / parallax). */}
           <main className="relative z-10 flex-1 bg-[var(--bg)]">{children}</main>
           <Footer />
           <WhatsAppFloatingButton />
+          </CatalogoProvider>
         </NextIntlClientProvider>
         <script
           type="application/ld+json"

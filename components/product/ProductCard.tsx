@@ -5,8 +5,9 @@ import Image from 'next/image'
 import { Link } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import AnimatedBorderCard from '@/components/common/AnimatedBorderCard'
-import { getLinea, productoNombre, productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
-import { precioDe, precioPublicoDe, formatearArs } from '@/lib/precios'
+import { productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
+import { precioPublicoDe, formatearArs } from '@/lib/precios'
 
 export interface ProductCardProps {
   producto: Producto
@@ -18,11 +19,12 @@ export default function ProductCard({ producto }: ProductCardProps) {
   // productoDestacadaSrc); si la del producto da 404, cae a la de línea.
   const [imgSrc, setImgSrc] = useState(() => productoDestacadaSrc(producto))
 
+  const { getLinea, productoNombre } = useCatalogo()
   const linea = getLinea(producto.lineaSlug)
   const nombre = productoNombre(producto)
   const precio = precioPublicoDe(producto)
-  // "Próximamente en stock" es para lo que no está en la lista, no para un precio oculto.
-  const enLista = Boolean(precioDe(producto))
+  // "Próximamente en stock" = el CRM no tiene stock de este producto.
+  const enStock = producto.disponible
 
   const rows: [string, string][] = []
   if (producto.vlt != null) rows.push(['VLT', `${producto.vlt}%`])
@@ -61,7 +63,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
           <div className="flex flex-col flex-1 p-4">
             <div className="flex items-center justify-between gap-2 mb-3">
               <p className="text-[16px] font-medium text-[#0A0A0A]" style={{ fontFamily: 'var(--font-display)' }}>{nombre}</p>
-              {!enLista && (
+              {!enStock && (
                 <span className="text-[10px] uppercase tracking-wider text-[#9A9A9A] border border-[#E4E4E2] rounded-full px-2 py-0.5 whitespace-nowrap">
                   {t('coming_soon')}
                 </span>
@@ -70,8 +72,12 @@ export default function ProductCard({ producto }: ProductCardProps) {
             {precio && (
               <p className="-mt-2 mb-3 text-[13px] text-[#5C5C5C]">
                 <span className="text-[15px] font-medium text-[#0A0A0A] tabular-nums">{formatearArs(precio.ars)}</span>
-                {' · '}
-                {t('price_roll', { medida: precio.medida })}
+                {precio.medida && (
+                  <>
+                    {' · '}
+                    {t('price_roll', { medida: precio.medida })}
+                  </>
+                )}
               </p>
             )}
 

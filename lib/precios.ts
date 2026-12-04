@@ -1,57 +1,31 @@
-import type { Producto } from '@/lib/catalogo'
+import type { Precio, Producto } from '@/lib/catalogo'
+
+export type { Precio }
 
 /**
- * Precio de referencia por producto, publicado en la ficha y en el JSON-LD.
+ * Precio al público por producto, publicado en la ficha, en el JSON-LD y en el
+ * feed de productos.
  *
- * Sale de la lista "Precios - Hoja 1" (KRISTALL GESTION), no de la planilla del
- * catálogo: su columna "Unidad" tiene otros valores y está a medio completar.
- * Si cambia la lista, se actualiza acá a mano.
+ * Sale del CRM (ver lib/catalogo-fuente.ts): el «precio web» de la ficha, que es
+ * final con IVA, o si está vacío el precio de venta del CRM más el 21 %. El CRM
+ * hace la cuenta; acá solo se lee. Hasta diciembre 2026 había una tabla a mano.
  *
- * Google exige `offers` (o reseñas) en todo `Product`: un producto sin precio
- * acá no emite `Product` en el JSON-LD y en la página muestra "Próximamente en
- * stock" — ver `productJsonLd()` en lib/seo.ts.
+ * Google exige `offers` (o reseñas) en todo `Product`: un producto sin precio no
+ * emite `Product` en el JSON-LD y la ficha invita a consultarlo — ver
+ * `productJsonLd()` en lib/seo.ts.
  */
-export const PRECIOS_VIGENTES_DESDE = '2026-10-14'
 
 /**
- * Interruptor de los precios públicos. En `false` ninguna ficha muestra precio ni
- * lo publica en el JSON-LD, y la ficha invita a consultarlo. No es lo mismo que
- * un producto sin precio en la lista: ese sigue mostrando "Próximamente en stock".
- *
- * Apagado el 2026-10-17: hubo un error en la configuración de los precios y se
- * están actualizando. Volver a `true` recién con `PRECIOS` corregido.
+ * Interruptor general de los precios públicos. En `false` ninguna ficha muestra
+ * precio ni lo publica en el JSON-LD ni en el feed, y la ficha invita a
+ * consultarlo. Apagado del 2026-10-17 al 2026-12-04 por un error en la lista
+ * vieja; se prendió al pasar los precios al CRM.
  */
-export const PRECIOS_PUBLICADOS = false
+export const PRECIOS_PUBLICADOS = true
 
-export interface Precio {
-  ars: number
-  usd: number
-  /** Medida del rollo, tal como figura en la lista. */
-  medida: string
-}
-
-const ROLLO_30 = '30 m × 1,52 m'
-const ROLLO_15 = '15 m × 1,52 m'
-
-const PRECIOS: Record<string, Precio> = {
-  KLS05: { ars: 140000, usd: 90.44, medida: ROLLO_30 },
-  KLS15: { ars: 140000, usd: 90.44, medida: ROLLO_30 },
-  KRN05: { ars: 160000, usd: 103.36, medida: ROLLO_30 },
-  KRN15: { ars: 160000, usd: 103.36, medida: ROLLO_30 },
-  KRN50: { ars: 160000, usd: 103.36, medida: ROLLO_30 },
-  KRE05: { ars: 270000, usd: 174.42, medida: ROLLO_30 },
-  KRE15: { ars: 270000, usd: 174.42, medida: ROLLO_30 },
-  KRB05: { ars: 360000, usd: 232.56, medida: ROLLO_30 },
-  KRB15: { ars: 360000, usd: 232.56, medida: ROLLO_30 },
-  KNCE05: { ars: 492000, usd: 317.83, medida: ROLLO_30 },
-  KNCE15: { ars: 492000, usd: 317.83, medida: ROLLO_30 },
-  'KS4-15': { ars: 624000, usd: 403.1, medida: ROLLO_30 },
-  TPUKX: { ars: 1080000, usd: 697.67, medida: ROLLO_15 },
-}
-
-/** Precio de la lista, se publique o no. Sirve para saber si el producto está en stock. */
+/** Precio cargado en el CRM, se publique o no. */
 export function precioDe(p: Producto): Precio | null {
-  return PRECIOS[p.codigo] ?? null
+  return p.precio
 }
 
 /** Precio que se muestra al público: null mientras los precios no estén publicados. */

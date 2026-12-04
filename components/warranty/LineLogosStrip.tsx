@@ -9,11 +9,13 @@
 import { useRef, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { LINEAS, lineaLogoSrc } from '@/lib/catalogo'
+import { lineaLogoSrc } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 
-const loopedLineas = [...LINEAS, ...LINEAS]
 
 export default function LineLogosStrip() {
+  const { lineas: LINEAS } = useCatalogo()
+  const loopedLineas = [...LINEAS, ...LINEAS]
   const scrollRef = useRef<HTMLDivElement>(null)
   const animRef = useRef<number>(0)
   const pausedRef = useRef(false)

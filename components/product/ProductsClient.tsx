@@ -7,12 +7,9 @@ import ProductCard from '@/components/product/ProductCard'
 import CategoryLineMarquee from '@/components/sections/CategoryLineMarquee'
 import ExteriorComingSoon from '@/components/sections/ExteriorComingSoon'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { PRODUCTOS, LINEAS, lineaLogoSrc, lineasPorNicho, type Linea, type Producto } from '@/lib/catalogo'
+import { lineaLogoSrc, type Linea, type Producto } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { useState } from 'react'
-
-// Valores reales presentes en el catálogo (orden ascendente)
-const VLT_VALUES = [...new Set(PRODUCTOS.map((p) => p.vlt).filter((v): v is number => v != null))].sort((a, b) => a - b)
-const UV_VALUES = [...new Set(PRODUCTOS.map((p) => p.uvr).filter((v): v is number => v != null))].sort((a, b) => a - b)
 
 // El sitio público no está envuelto en .kf-app-theme (esa clase es solo del
 // Panel de Cliente y Garantías), así que los tokens que usa Select por default
@@ -39,6 +36,11 @@ export default function ProductsClient() {
   const [activeLinea, setActiveLinea] = useState('all')
   const [activeVLT, setActiveVLT] = useState('all')
   const [activeUV, setActiveUV] = useState('all')
+  const { productos: PRODUCTOS, lineas: LINEAS, lineasPorNicho } = useCatalogo()
+
+  // Valores reales presentes en el catálogo (orden ascendente)
+  const VLT_VALUES = [...new Set(PRODUCTOS.map((p) => p.vlt).filter((v): v is number => v != null))].sort((a, b) => a - b)
+  const UV_VALUES = [...new Set(PRODUCTOS.map((p) => p.uvr).filter((v): v is number => v != null))].sort((a, b) => a - b)
 
   // El ítem "all" se renderiza aparte, con el nombre del filtro como label
   // (ver JSX) en vez de "Todos" — estas listas arrancan directo en los valores reales.
@@ -91,7 +93,7 @@ export default function ProductsClient() {
           <Image src={lineaLogoSrc(linea.slug)} alt={linea.nombre} fill className="object-contain object-left" sizes="128px" />
         </div>
         <p className="text-[13px] font-semibold text-[#0A0A0A] mb-2">{lineTagline(linea.slug)}</p>
-        <p className="text-sm text-[#5C5C5C] max-w-[640px] leading-relaxed">{tp(linea.descKey)}</p>
+        <p className="text-sm text-[#5C5C5C] max-w-[640px] leading-relaxed">{linea.descKey ? tp(linea.descKey) : null}</p>
       </div>
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

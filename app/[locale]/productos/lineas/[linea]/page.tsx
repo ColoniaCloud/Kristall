@@ -4,22 +4,23 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link, routing } from '@/i18n/routing'
 import ProductCard from '@/components/product/ProductCard'
 import ExteriorComingSoon from '@/components/sections/ExteriorComingSoon'
-import { LINEAS, LINEA_SLUGS, getLinea, lineaDestacadaSrc, lineaLogoSrc, type Linea } from '@/lib/catalogo'
-import { buildAlternates, productJsonLd, BASE } from '@/lib/seo'
+import { lineaDestacadaSrc, lineaLogoSrc, type Linea } from '@/lib/catalogo'
+import { getCatalogo } from '@/lib/catalogo-fuente'
+import { buildAlternates, productDescription, productJsonLd, BASE } from '@/lib/seo'
 
-export function generateStaticParams() {
-  return LINEA_SLUGS.flatMap((slug) =>
+export async function generateStaticParams() {
+  const { lineaSlugs } = await getCatalogo()
+  return lineaSlugs.flatMap((slug) =>
     routing.locales.map((locale) => ({ locale, linea: slug })),
   )
 }
 /**
- * El catálogo es un set cerrado: sale de data/catalogo.json, que se sincroniza en
- * el `prebuild`, así que el build siempre tiene la lista completa y no hay params
- * válidos fuera de generateStaticParams. Con dynamicParams=false el router rechaza
- * cualquier otro slug de entrada, en vez de renderizar y cachear una página de 404
- * por cada URL inventada que pruebe un bot.
+ * El catálogo sale del CRM en vivo (lib/catalogo-fuente.ts): una línea que se
+ * publica después del build se renderiza a pedido, y un slug que no existe da
+ * 404 desde getLinea(). Se regenera con el intervalo del catálogo.
  */
-export const dynamicParams = false
+export const dynamicParams = true
+export const revalidate = 300
 
 
 async function tagline(locale: string, linea: Linea): Promise<string> {
@@ -30,10 +31,10 @@ async function tagline(locale: string, linea: Linea): Promise<string> {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; linea: string }> }) {
   const { locale, linea: slug } = await params
-  const linea = getLinea(slug)
+  const linea = (await getCatalogo()).getLinea(slug)
   if (!linea) return {}
   const tp = await getTranslations({ locale, namespace: 'products' })
-  const description = tp(linea.descKey)
+  const description = linea.descKey ? tp(linea.descKey) : `${linea.nombre} — Kristall Film`
   const title = `${linea.nombre} — ${await tagline(locale, linea)}`
   const image = `${BASE}${lineaDestacadaSrc(slug)}`
   return {
@@ -62,14 +63,16 @@ interface PageProps {
 export default async function LineaPage({ params }: PageProps) {
   const { locale, linea: slug } = await params
   setRequestLocale(locale)
-  const linea = getLinea(slug)
+  const catalogo = await getCatalogo()
+  const linea = catalogo.getLinea(slug)
   if (!linea) notFound()
 
   const tp = await getTranslations({ locale, namespace: 'products' })
   const productos = linea.productos
   const linTagline = await tagline(locale, linea)
   const nichoLabel = tp(linea.nicho === 'autos' ? 'nicho_autos' : 'nicho_arquitectura')
-  const otrasLineas = LINEAS.filter((l) => l.nicho === linea.nicho && l.slug !== slug)
+  const lineaTexto = linea.descKey ? tp(linea.descKey) : ''
+  const otrasLineas = catalogo.lineas.filter((l) => l.nicho === linea.nicho && l.slug !== slug)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -83,7 +86,14 @@ export default async function LineaPage({ params }: PageProps) {
           { '@type': 'ListItem', position: 4, name: linea.nombre, item: `${BASE}/${locale}/productos/lineas/${slug}` },
         ],
       },
-      ...productos.map((p) => productJsonLd(p, linea, locale)).filter((n) => n !== null),
+      ...productos
+        .map((p) =>
+          productJsonLd(p, linea, locale, {
+            nombre: catalogo.productoNombre(p),
+            descripcion: productDescription(p, linea, lineaTexto),
+          }),
+        )
+        .filter((n) => n !== null),
     ],
   }
 
@@ -120,7 +130,7 @@ export default async function LineaPage({ params }: PageProps) {
           </h1>
 
           <p className="text-[12px] uppercase tracking-[0.15em] text-white/45 mb-2 font-medium">{linTagline}</p>
-          <p className="text-base md:text-lg text-white max-w-[480px] leading-relaxed">{tp(linea.descKey)}</p>
+          <p className="text-base md:text-lg text-white max-w-[480px] leading-relaxed">{lineaTexto}</p>
         </div>
       </section>
 

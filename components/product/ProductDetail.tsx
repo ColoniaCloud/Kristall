@@ -7,9 +7,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Loader2, CheckCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { getLinea, productoNombre, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
+import { productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { trackLead } from '@/lib/analytics'
-import { precioDe, precioPublicoDe, formatearArs } from '@/lib/precios'
+import { precioPublicoDe, formatearArs } from '@/lib/precios'
 import AddToCartControl from '@/components/cart/AddToCartControl'
 
 interface ProductDetailProps {
@@ -32,10 +33,10 @@ export default function ProductDetail({ producto }: ProductDetailProps) {
   // producto da 404, cae a la de línea (ver productoDestacadaSrc).
   const [imgSrc, setImgSrc] = useState(() => productoDestacadaSrc(producto))
 
+  const { getLinea, productoNombre } = useCatalogo()
   const linea = getLinea(producto.lineaSlug)
   const nombre = productoNombre(producto)
   const precio = precioPublicoDe(producto)
-  const enLista = Boolean(precioDe(producto))
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -133,12 +134,13 @@ export default function ProductDetail({ producto }: ProductDetailProps) {
               <p className="text-2xl font-medium text-[#0A0A0A] tabular-nums" style={{ fontFamily: 'var(--font-display)' }}>
                 {formatearArs(precio.ars)}
               </p>
-              <p className="text-sm text-[#5C5C5C]">{t('price_roll', { medida: precio.medida })}</p>
+              {precio.medida && <p className="text-sm text-[#5C5C5C]">{t('price_roll', { medida: precio.medida })}</p>}
               <p className="text-[11px] text-[#9A9A9A] leading-relaxed mt-1">{t('price_note')}</p>
             </div>
-          ) : enLista ? (
-            <p className="mb-5 text-sm text-[#5C5C5C]">{t('price_on_request')}</p>
           ) : (
+            <p className="mb-5 text-sm text-[#5C5C5C]">{t('price_on_request')}</p>
+          )}
+          {!producto.disponible && (
             <span className="inline-block mb-5 text-[11px] uppercase tracking-wider text-[#9A9A9A] border border-[#E4E4E2] rounded-full px-2.5 py-0.5">
               {t('coming_soon')}
             </span>

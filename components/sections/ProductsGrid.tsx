@@ -5,7 +5,7 @@ import CategoryCard from '@/components/product/CategoryCard'
 import CategoryLineMarquee from '@/components/sections/CategoryLineMarquee'
 import ExteriorComingSoon from '@/components/sections/ExteriorComingSoon'
 import TwoLineKicker from '@/components/sections/TwoLineKicker'
-import { lineasPorNicho } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -31,6 +31,7 @@ const cardVariants: Variants = {
 }
 
 export default function ProductsGrid() {
+  const { lineasPorNicho } = useCatalogo()
   const autos = lineasPorNicho('autos')
   const arquitectura = lineasPorNicho('arquitectura')
 

@@ -1,18 +1,20 @@
 /**
- * Catálogo Kristall Film — capa de lectura sobre data/catalogo.json.
+ * Catálogo Kristall Film — tipos y armado del catálogo que usa toda la UI.
  *
- * data/catalogo.json es generado por scripts/sync-catalogo.mjs a partir de la
- * planilla de Google Sheets (fuente de verdad del catálogo). NO se edita a
- * mano: un cambio de producto se hace en la planilla y se sincroniza con
- * `pnpm catalogo:sync` (corre solo antes de cada build, vía el hook `prebuild`).
+ * Los productos salen del CRM (`GET {CRM_BASE_URL}/api/public/catalog`): ahí se
+ * decide qué se publica, a qué precio y con qué ficha técnica. Los lee
+ * `lib/catalogo-fuente.ts` en el servidor, con caché de unos minutos y una copia
+ * de respaldo en `data/catalogo.json` (la refresca `scripts/sync-catalogo.mjs` en
+ * cada build). Hasta diciembre 2026 la fuente era una planilla de Drive.
  *
- * Lo que SÍ vive en este archivo es la capa editorial que la planilla no
- * tiene: a qué clave de i18n apunta la descripción de cada línea, y el orden
- * en que aparecen en el home. Las descripciones en sí están en
- * i18n/messages/{es,en,de}.json bajo el namespace `products`.
+ * Este archivo no lee nada: arma un `Catalogo` a partir de la lista de
+ * productos, y lo usan igual el servidor (`getCatalogo()`) y el navegador
+ * (`useCatalogo()`, de components/catalogo/CatalogoProvider).
+ *
+ * Lo que SÍ vive acá es la capa editorial que el CRM no tiene: a qué clave de
+ * i18n apunta la descripción de cada línea, y el orden de las líneas. Las
+ * descripciones en sí están en i18n/messages/{es,en,de,pt}.json bajo `products`.
  */
-import catalogoJson from '@/data/catalogo.json'
-
 export type Nicho = 'autos' | 'arquitectura'
 export type Categoria = 'standard' | 'premium'
 
@@ -24,7 +26,7 @@ export interface Espesor {
   unidad: 'ply' | 'mil'
 }
 
-/** Un producto = una fila de la planilla (un código Kristall). */
+/** Un producto = un código Kristall (el SKU del CRM). */
 export interface Producto {
   codigo: string
   linea: string
@@ -37,9 +39,20 @@ export interface Producto {
   ir: number | null
   garantiaAnios: number | null
   espesor: Espesor | null
+  /** Precio final al público (ARS, con IVA). Null = «Consultá el precio». */
+  precio: Precio | null
+  /** Hay stock en el CRM. */
+  disponible: boolean
+  actualizadoEl: string | null
 }
 
-/** Una línea = todos los productos que comparten "Linea" en la planilla. */
+export interface Precio {
+  ars: number
+  /** Medida del rollo, ej. "30 m × 1,52 m". Null si el CRM no tiene las medidas. */
+  medida: string | null
+}
+
+/** Una línea = todos los productos que comparten línea en el CRM. */
 export interface Linea {
   slug: string
   nombre: string
@@ -47,15 +60,15 @@ export interface Linea {
   categoria: Categoria
   tecnologia: string
   garantiaAnios: number | null
-  /** Clave i18n de la descripción (namespace `products`). */
-  descKey: string
+  /** Clave i18n de la descripción (namespace `products`). Null = línea nueva sin texto todavía. */
+  descKey: string | null
   productos: Producto[]
 }
 
 /**
- * Clave i18n de descripción por línea. Es editorial (no viene de la
- * planilla), así que si aparece una línea nueva hay que sumarla acá — el
- * chequeo de abajo lo hace ruidoso en vez de silencioso.
+ * Clave i18n de descripción por línea. Es
+ * editorial (no viene del CRM): una línea nueva que se publique desde el CRM
+ * aparece igual, sin descripción, hasta que se sume acá con su traducción.
  */
 const DESC_KEY_BY_SLUG: Record<string, string> = {
   klass: 'cat_klass_desc',
@@ -76,38 +89,113 @@ const DESC_KEY_BY_SLUG: Record<string, string> = {
   'kdecor-stripe': 'cat_kdecor_stripe_desc',
 }
 
-/** Todos los productos, en el orden de la planilla. */
-export const PRODUCTOS: Producto[] = (catalogoJson as { productos: Producto[] }).productos
+/** Lo que publica el CRM de cada producto, tal como llega por la API. */
+export interface ProductoCrm {
+  codigo: string
+  linea: string
+  nicho: Nicho
+  categoria: Categoria
+  tecnologia: string | null
+  vlt: number | null
+  uvr: number | null
+  ir: number | null
+  garantiaAnios: number | null
+  espesor: Espesor | null
+  precio?: Precio | null
+  disponible?: boolean
+  actualizadoEl?: string
+}
 
-/** Agrupa productos en líneas, preservando el orden de aparición en la planilla. */
+export function slugify(nombre: string): string {
+  return nombre
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/**
+ * Normaliza lo que llega del CRM (o de la copia de respaldo, que puede ser del
+ * formato viejo de la planilla, sin precio). Descarta lo que no sirve en vez de
+ * romper la página: un producto mal cargado en el CRM no puede tumbar el sitio.
+ */
+export function normalizarProductos(crudos: unknown): Producto[] {
+  if (!Array.isArray(crudos)) return []
+  const vistos = new Set<string>()
+  const productos: Producto[] = []
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+  for (const x of crudos as Partial<ProductoCrm>[]) {
+    const codigo = typeof x?.codigo === 'string' ? x.codigo.trim() : ''
+    const linea = typeof x?.linea === 'string' ? x.linea.trim() : ''
+    if (!codigo || !linea || !slugify(linea) || vistos.has(codigo.toLowerCase())) continue
+    if (x.nicho !== 'autos' && x.nicho !== 'arquitectura') continue
+    vistos.add(codigo.toLowerCase())
+    const precio =
+      x.precio && typeof x.precio.ars === 'number' && x.precio.ars > 0
+        ? { ars: x.precio.ars, medida: typeof x.precio.medida === 'string' ? x.precio.medida : null }
+        : null
+    const espesor =
+      x.espesor && typeof x.espesor.valor === 'number' && (x.espesor.unidad === 'ply' || x.espesor.unidad === 'mil')
+        ? { valor: x.espesor.valor, unidad: x.espesor.unidad }
+        : null
+    productos.push({
+      codigo,
+      linea,
+      lineaSlug: slugify(linea),
+      nicho: x.nicho,
+      categoria: x.categoria === 'premium' ? 'premium' : 'standard',
+      tecnologia: typeof x.tecnologia === 'string' && x.tecnologia.trim() ? x.tecnologia.trim() : null,
+      vlt: num(x.vlt),
+      uvr: num(x.uvr),
+      ir: num(x.ir),
+      garantiaAnios: num(x.garantiaAnios),
+      espesor,
+      precio,
+      disponible: x.disponible === true,
+      actualizadoEl: typeof x.actualizadoEl === 'string' ? x.actualizadoEl : null,
+    })
+  }
+  return productos
+}
+
+/**
+ * Orden editorial de las líneas (el de la planilla, que es el del home): autos
+ * de la más accesible a la más alta, y después arquitectura. Una línea que no
+ * está acá va al final de su nicho, en orden alfabético.
+ */
+const ORDEN_LINEAS = [
+  'klass', 'kron', 'kore', 'karbon', 'keram-x', 'krypton', 'ppf',
+  'kaiser', 'kreflect-silver', 'klear', 'knight', 'kwhite-matte', 'kdecor-stripe',
+]
+
+/** Agrupa productos en líneas, en el orden editorial. */
 function construirLineas(productos: Producto[]): Linea[] {
-  const orden: string[] = []
   const porSlug = new Map<string, Producto[]>()
   for (const p of productos) {
-    if (!porSlug.has(p.lineaSlug)) {
-      orden.push(p.lineaSlug)
-      porSlug.set(p.lineaSlug, [])
-    }
+    if (!porSlug.has(p.lineaSlug)) porSlug.set(p.lineaSlug, [])
     porSlug.get(p.lineaSlug)!.push(p)
   }
 
-  const faltantes = orden.filter((slug) => !(slug in DESC_KEY_BY_SLUG))
-  if (faltantes.length) {
-    throw new Error(
-      `lib/catalogo.ts: falta descKey para la(s) línea(s) nueva(s) [${faltantes.join(', ')}]. ` +
-        'Agregalas a DESC_KEY_BY_SLUG y su traducción en i18n/messages/{es,en,de}.json antes de compilar.',
-    )
+  const posicion = (slug: string) => {
+    const i = ORDEN_LINEAS.indexOf(slug)
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i
   }
+  const nichoDe = (slug: string) => (porSlug.get(slug)![0].nicho === 'autos' ? 0 : 1)
+  const orden = [...porSlug.keys()].sort(
+    (a, b) => nichoDe(a) - nichoDe(b) || posicion(a) - posicion(b) || a.localeCompare(b),
+  )
 
   return orden.map((slug) => {
     // Todo grid de producto se lee de acá: se ordena una sola vez, de más
     // bajo a más alto VLT, para que la UI nunca tenga que reordenar por su
     // cuenta. Los que no tienen VLT (seguridad, PPF, decorativos) van al final.
     const productosDeLinea = [...porSlug.get(slug)!].sort((a, b) => {
-      if (a.vlt == null && b.vlt == null) return 0
+      if (a.vlt == null && b.vlt == null) return a.codigo.localeCompare(b.codigo)
       if (a.vlt == null) return 1
       if (b.vlt == null) return -1
-      return a.vlt - b.vlt
+      return a.vlt - b.vlt || a.codigo.localeCompare(b.codigo)
     })
     const [primero] = productosDeLinea
     return {
@@ -117,42 +205,14 @@ function construirLineas(productos: Producto[]): Linea[] {
       categoria: primero.categoria,
       tecnologia: primero.tecnologia ?? '',
       garantiaAnios: primero.garantiaAnios,
-      descKey: DESC_KEY_BY_SLUG[slug],
+      descKey: DESC_KEY_BY_SLUG[slug] ?? null,
       productos: productosDeLinea,
     }
   })
 }
 
-/** Todas las líneas, en el orden de la planilla (autos primero, arquitectura después). */
-export const LINEAS: Linea[] = construirLineas(PRODUCTOS)
-
-export const LINEA_SLUGS: string[] = LINEAS.map((l) => l.slug)
-
-const LINEA_BY_SLUG: Record<string, Linea> = Object.fromEntries(LINEAS.map((l) => [l.slug, l]))
-
-export const getLinea = (slug: string): Linea | undefined => LINEA_BY_SLUG[slug]
-
-export const lineasPorNicho = (nicho: Nicho): Linea[] => LINEAS.filter((l) => l.nicho === nicho)
-
-export const productosPorLinea = (slug: string): Producto[] => getLinea(slug)?.productos ?? []
-
-const PRODUCTO_BY_CODIGO: Record<string, Producto> = Object.fromEntries(
-  PRODUCTOS.map((p) => [p.codigo, p]),
-)
-
-export const getProducto = (codigo: string): Producto | undefined => PRODUCTO_BY_CODIGO[codigo]
-
-/** Slug de URL de un producto — su código en minúsculas (ej. KLS05 → kls05). */
-export const productoSlug = (p: Producto): string => p.codigo.toLowerCase()
-
-const PRODUCTO_BY_SLUG: Record<string, Producto> = Object.fromEntries(
-  PRODUCTOS.map((p) => [productoSlug(p), p]),
-)
-
-export const getProductoBySlug = (slug: string): Producto | undefined => PRODUCTO_BY_SLUG[slug.toLowerCase()]
-
 /**
- * Nombre comercial de un producto, ej. "Klass 15", "Klear 8 mil", "Kaiser".
+ * Nombre comercial de cada producto, ej. "Klass 15", "Klear 8 mil", "Kaiser".
  *
  * Se arma solo con lo que hace falta para distinguirlo de sus hermanos de
  * línea: si el VLT ya es único dentro de la línea, alcanza con el VLT (la
@@ -160,9 +220,9 @@ export const getProductoBySlug = (slug: string): Producto | undefined => PRODUCT
  * VLT (p. ej. Klear 8 mil / 12 mil, ambos VLT 90), se agrega el espesor. Si
  * la línea tiene un solo producto, el nombre de línea alcanza.
  */
-const NOMBRE_BY_CODIGO: Record<string, string> = (() => {
+function construirNombres(lineas: Linea[]): Record<string, string> {
   const nombres: Record<string, string> = {}
-  for (const linea of LINEAS) {
+  for (const linea of lineas) {
     const { productos } = linea
     if (productos.length <= 1) {
       for (const p of productos) nombres[p.codigo] = linea.nombre
@@ -180,9 +240,53 @@ const NOMBRE_BY_CODIGO: Record<string, string> = (() => {
     }
   }
   return nombres
-})()
+}
 
-export const productoNombre = (p: Producto): string => NOMBRE_BY_CODIGO[p.codigo] ?? p.linea
+/** El catálogo armado, con los índices que usa la UI. */
+export interface Catalogo {
+  /** Cuándo cambió por última vez (ISO). Lo usa el sitemap como lastmod. */
+  generadoEl: string | null
+  /** De dónde salió: el CRM en vivo, o la copia de respaldo. */
+  fuente: 'crm' | 'respaldo'
+  productos: Producto[]
+  lineas: Linea[]
+  lineaSlugs: string[]
+  getLinea: (slug: string) => Linea | undefined
+  lineasPorNicho: (nicho: Nicho) => Linea[]
+  productosPorLinea: (slug: string) => Producto[]
+  getProducto: (codigo: string) => Producto | undefined
+  getProductoBySlug: (slug: string) => Producto | undefined
+  productoNombre: (p: Producto) => string
+}
+
+export function construirCatalogo(
+  productosEnOrden: Producto[],
+  meta: { generadoEl: string | null; fuente: Catalogo['fuente'] },
+): Catalogo {
+  const lineas = construirLineas(productosEnOrden)
+  // `productos` sigue el orden de las líneas, así los filtros y listados
+  // planos muestran lo mismo que las secciones.
+  const productos = lineas.flatMap((l) => l.productos)
+  const lineaBySlug = new Map(lineas.map((l) => [l.slug, l]))
+  const productoByCodigo = new Map(productos.map((p) => [p.codigo, p]))
+  const productoBySlug = new Map(productos.map((p) => [productoSlug(p), p]))
+  const nombres = construirNombres(lineas)
+  return {
+    ...meta,
+    productos,
+    lineas,
+    lineaSlugs: lineas.map((l) => l.slug),
+    getLinea: (slug) => lineaBySlug.get(slug),
+    lineasPorNicho: (nicho) => lineas.filter((l) => l.nicho === nicho),
+    productosPorLinea: (slug) => lineaBySlug.get(slug)?.productos ?? [],
+    getProducto: (codigo) => productoByCodigo.get(codigo),
+    getProductoBySlug: (slug) => productoBySlug.get(slug.toLowerCase()),
+    productoNombre: (p) => nombres[p.codigo] ?? p.linea,
+  }
+}
+
+/** Slug de URL de un producto — su código en minúsculas (ej. KLS05 → kls05). */
+export const productoSlug = (p: Pick<Producto, 'codigo'>): string => p.codigo.toLowerCase()
 
 /**
  * Rutas de imagen por línea. El archivo se sube con el nombre del slug, en

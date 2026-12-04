@@ -46,7 +46,7 @@ export default function CategoryCard({ linea }: CategoryCardProps) {
             <div className="flex items-center justify-between mb-2">
               <p className="text-[16px] font-medium text-[#0A0A0A]" style={{ fontFamily: 'var(--font-display)' }}>{linea.nombre}</p>
             </div>
-            <p className="text-[13px] leading-relaxed text-[#5C5C5C]">{t(linea.descKey)}</p>
+            <p className="text-[13px] leading-relaxed text-[#5C5C5C]">{linea.descKey ? t(linea.descKey) : null}</p>
           </div>
         </div>
       </Link>

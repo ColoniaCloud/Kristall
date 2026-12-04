@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next'
-import { LINEAS, LINEA_SLUGS, NICHOS, productoSlug } from '@/lib/catalogo'
+import { NICHOS, productoSlug } from '@/lib/catalogo'
+import { getCatalogo } from '@/lib/catalogo-fuente'
 import { getPublishedArticles } from '@/lib/blog'
 import { BASE, LOCALES } from '@/lib/seo'
 
@@ -26,6 +27,7 @@ function languagesFor(route: string): Record<string, string> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = []
+  const { lineas: LINEAS, lineaSlugs: LINEA_SLUGS } = await getCatalogo()
 
   // Static pages × locales
   for (const { route, priority, freq } of staticPages) {
@@ -79,8 +81,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const locale of LOCALES) {
         entries.push({
           url: `${BASE}/${locale}${route}`,
-          lastModified: new Date(),
-          changeFrequency: 'monthly',
+          // Lo que cambió de verdad en el CRM (ficha o precio), no la hora del build.
+          lastModified: p.actualizadoEl ? new Date(p.actualizadoEl) : new Date(),
+          changeFrequency: 'weekly',
           priority: 0.65,
           alternates: { languages },
         })

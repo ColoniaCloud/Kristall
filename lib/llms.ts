@@ -8,23 +8,16 @@
  * Además omitían tres líneas enteras (Kron, Kore, Kaiser) y no incluían una sola
  * URL, que es justamente para lo que sirve un llms.txt.
  *
- * Al generarse desde `LINEAS` —la misma capa que usa el sitio— cualquier cambio
- * en la planilla llega a estos archivos en el mismo build, sin intervención.
- * Lo único editorial que vive acá es la prosa: el resumen, las FAQ y los
- * programas comerciales, que no salen de la planilla.
+ * Al generarse desde el catálogo —el mismo que usa el sitio, que sale del CRM—
+ * cualquier cambio de producto llega a estos archivos sin intervención, con el
+ * mismo intervalo de caché que las fichas. Lo único editorial que vive acá es la
+ * prosa: el resumen, las FAQ y los programas comerciales.
  *
  * Se sirven desde app/llms.txt/route.ts y app/llms-full.txt/route.ts en lugar de
  * public/, porque un archivo estático no puede leer el catálogo.
  */
 import esMessages from '@/i18n/messages/es.json'
-import {
-  LINEAS,
-  lineasPorNicho,
-  productoNombre,
-  productoSlug,
-  type Linea,
-  type Producto,
-} from '@/lib/catalogo'
+import { productoSlug, type Catalogo, type Linea, type Producto } from '@/lib/catalogo'
 import { BASE } from '@/lib/seo'
 
 /**
@@ -37,7 +30,7 @@ const LOCALE = 'es'
 const U = (path: string) => `${BASE}/${LOCALE}${path}`
 
 const productos = esMessages.products as Record<string, string>
-const descripcion = (linea: Linea): string => productos[linea.descKey] ?? ''
+const descripcion = (linea: Linea): string => (linea.descKey ? productos[linea.descKey] ?? '' : '')
 
 /** «VLT 5% · IR 95% · UV 99% · 2 ply · 10 años» — solo los datos que el producto tiene. */
 function specs(p: Producto): string {
@@ -65,7 +58,7 @@ function garantiaDeLinea(linea: Linea): string | null {
 // /llms.txt — el índice. Formato llmstxt.org: H1, resumen, y secciones de links.
 // ---------------------------------------------------------------------------
 
-export function buildLlmsTxt(): string {
+export function buildLlmsTxt({ lineas: LINEAS, lineasPorNicho }: Catalogo): string {
   const lineasDe = (nicho: 'autos' | 'arquitectura') =>
     lineasPorNicho(nicho)
       .map((l) => {
@@ -140,7 +133,7 @@ idioma: ${BASE}/en, ${BASE}/de, ${BASE}/pt.
 // /llms-full.txt — la base de conocimiento.
 // ---------------------------------------------------------------------------
 
-function tablaDeNicho(nicho: 'autos' | 'arquitectura'): string {
+function tablaDeNicho({ lineasPorNicho, productoNombre }: Catalogo, nicho: 'autos' | 'arquitectura'): string {
   const filas = lineasPorNicho(nicho).flatMap((linea) =>
     linea.productos.map((p) => {
       const celda = (v: number | null | undefined, suf = '%') => (v == null ? '—' : `${v}${suf}`)
@@ -155,7 +148,7 @@ function tablaDeNicho(nicho: 'autos' | 'arquitectura'): string {
   ].join('\n')
 }
 
-function detalleDeLineas(nicho: 'autos' | 'arquitectura'): string {
+function detalleDeLineas({ lineasPorNicho, productoNombre }: Catalogo, nicho: 'autos' | 'arquitectura'): string {
   return lineasPorNicho(nicho)
     .map((linea) => {
       const gar = garantiaDeLinea(linea)
@@ -191,7 +184,8 @@ function detalleDeLineas(nicho: 'autos' | 'arquitectura'): string {
     .join('\n\n')
 }
 
-export function buildLlmsFullTxt(): string {
+export function buildLlmsFullTxt(catalogo: Catalogo): string {
+  const { lineas: LINEAS, lineasPorNicho } = catalogo
   const todos = LINEAS.flatMap((l) => l.productos)
   const definidos = <T,>(vs: (T | null | undefined)[]) => vs.filter((v): v is T => v != null)
   const vlts = definidos(todos.map((p) => p.vlt))
@@ -209,7 +203,7 @@ export function buildLlmsFullTxt(): string {
 > tecnología alemana. Opera en Argentina y América Latina vendiendo a instaladores profesionales,
 > distribuidores, concesionarias y empresas de aberturas.
 >
-> Este archivo se genera automáticamente desde el catálogo en cada build, así que los valores de abajo
+> Este archivo se genera automáticamente desde el catálogo, así que los valores de abajo
 > son los vigentes. Índice de páginas: ${BASE}/llms.txt
 
 ## 1. Resumen del catálogo
@@ -224,19 +218,19 @@ export function buildLlmsFullTxt(): string {
 
 ## 2. Especificaciones — automotriz
 
-${tablaDeNicho('autos')}
+${tablaDeNicho(catalogo, 'autos')}
 
 ## 3. Especificaciones — arquitectura
 
-${tablaDeNicho('arquitectura')}
+${tablaDeNicho(catalogo, 'arquitectura')}
 
 ## 4. Líneas automotrices en detalle
 
-${detalleDeLineas('autos')}
+${detalleDeLineas(catalogo, 'autos')}
 
 ## 5. Líneas de arquitectura en detalle
 
-${detalleDeLineas('arquitectura')}
+${detalleDeLineas(catalogo, 'arquitectura')}
 
 ## 6. Glosario y FAQ técnicas
 

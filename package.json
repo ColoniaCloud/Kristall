@@ -8,8 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "catalogo:sync": "node scripts/sync-catalogo.mjs",
-    "catalogo:check": "node scripts/sync-catalogo.mjs --check"
+    "catalogo:sync": "node scripts/sync-catalogo.mjs"
   },
   "dependencies": {
     "@google/model-viewer": "4.1.0",

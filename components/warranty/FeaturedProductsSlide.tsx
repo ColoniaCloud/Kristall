@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { getLinea, lineaDestacadaSrc } from '@/lib/catalogo'
+import { lineaDestacadaSrc } from '@/lib/catalogo'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 
 // Selección curada (autos + arquitectura) de líneas con foto destacada.
 const SLIDES = ['klass', 'krypton', 'kaiser', 'ppf', 'kreflect-silver']
 
 /** Slide de fotos destacadas de producto, auto-avance con crossfade. */
 export default function FeaturedProductsSlide() {
+  const { getLinea } = useCatalogo()
   const [index, setIndex] = useState(0)
 
   useEffect(() => {

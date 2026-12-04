@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { Link, routing } from '@/i18n/routing'
 import CategoryCard from '@/components/product/CategoryCard'
 import ExteriorComingSoon from '@/components/sections/ExteriorComingSoon'
-import { NICHOS, lineasPorNicho, type Nicho } from '@/lib/catalogo'
+import { NICHOS, type Nicho } from '@/lib/catalogo'
+import { getCatalogo } from '@/lib/catalogo-fuente'
 import { buildAlternates, DEFAULT_OG_IMAGE } from '@/lib/seo'
 
 export function generateStaticParams() {
@@ -12,13 +13,13 @@ export function generateStaticParams() {
   )
 }
 /**
- * El catálogo es un set cerrado: sale de data/catalogo.json, que se sincroniza en
- * el `prebuild`, así que el build siempre tiene la lista completa y no hay params
- * válidos fuera de generateStaticParams. Con dynamicParams=false el router rechaza
- * cualquier otro slug de entrada, en vez de renderizar y cachear una página de 404
- * por cada URL inventada que pruebe un bot.
+ * Los nichos son un set cerrado (autos, arquitectura): con dynamicParams=false el
+ * router rechaza cualquier otro slug de entrada, en vez de renderizar y cachear
+ * una página de 404 por cada URL inventada que pruebe un bot. Las líneas de cada
+ * nicho sí salen del CRM en vivo, así que la página se regenera con el catálogo.
  */
 export const dynamicParams = false
+export const revalidate = 300
 
 
 const isNicho = (v: string): v is Nicho => (NICHOS as string[]).includes(v)
@@ -52,7 +53,7 @@ export default async function NichoPage({ params }: PageProps) {
   if (!isNicho(nicho)) notFound()
 
   const tp = await getTranslations({ locale, namespace: 'products' })
-  const lineas = lineasPorNicho(nicho)
+  const lineas = (await getCatalogo()).lineasPorNicho(nicho)
 
   return (
     <div className="min-h-screen bg-[#F2F2F0]">

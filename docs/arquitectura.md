@@ -33,9 +33,9 @@ kristall-web/
 ├── payload.config.ts
 ├── middleware.ts                  # HTTPS + redirects de slugs viejos + next-intl
 ├── data/
-│   └── catalogo.json              # Generado por scripts/sync-catalogo.mjs — no editar a mano
+│   └── catalogo.json              # Respaldo del catálogo del CRM (scripts/sync-catalogo.mjs) — no editar a mano
 ├── scripts/
-│   └── sync-catalogo.mjs          # Google Sheets → data/catalogo.json (corre en `prebuild`)
+│   └── sync-catalogo.mjs          # CRM → data/catalogo.json, respaldo (corre en `prebuild`)
 ├── app/
 │   ├── [locale]/                  # Routing por idioma (es/en/de)
 │   │   ├── layout.tsx
@@ -89,7 +89,7 @@ kristall-web/
 │   ├── routing.ts
 │   └── messages/{es,en,de}.json
 ├── lib/
-│   ├── catalogo.ts     # Lee data/catalogo.json — única fuente del catálogo para la UI
+│   ├── catalogo.ts     # Tipos + construirCatalogo(); lo lee catalogo-fuente.ts del CRM
 │   ├── cart.ts          # Store zustand del carrito de cotización (persist en localStorage)
 │   ├── crm/api.ts       # Único punto de fetch al CRM externo (Panel Cliente + Garantías)
 │   ├── resend.ts, rate-limit.ts, seo.ts, blog.ts, session.ts, utils.ts
@@ -223,35 +223,49 @@ como está, dormida — no vale el riesgo de tocarla. Payload corre con `push: t
 del `payload.config.ts` sin respaldo antes se llevaría la tabla puesta; si en algún momento hace
 falta liberar ese espacio, exportar primero.
 
-El catálogo real sale de una planilla de Google Sheets que gestiona el equipo comercial (columnas:
-Categoría, Subcategoría, Línea, Código Kristall, Código China, VLT, UVR, IR, Garantía, Thickness,
-Stock).
+El catálogo real sale del **CRM** (crm-polarizados), en vivo. Hasta diciembre 2026 salía de una planilla
+de Google Sheets que se bajaba en cada build; la planilla quedó retirada.
 
 ```
-Google Sheets (fuente de verdad)
-  → scripts/sync-catalogo.mjs   (fetch CSV, valida, escribe)
-  → data/catalogo.json           (commiteado — no editar a mano)
-  → lib/catalogo.ts              (tipos + helpers que usa toda la UI)
+CRM — ficha de cada producto (marca Kristall + «Publicar en kristallfilm.com»)
+  → GET {CRM_BASE_URL}/api/public/catalog   (público, sin key; crm: src/lib/web-catalog.ts)
+  → lib/catalogo-fuente.ts   getCatalogo(): fetch con revalidate 300 s + respaldo
+  → lib/catalogo.ts          construirCatalogo(): líneas, nombres, índices (puro)
+  → server: await getCatalogo()   ·   cliente: useCatalogo() (components/catalogo/CatalogoProvider)
 ```
 
-El script corre solo antes de cada build (`prebuild` en `package.json`), así que cada deploy sale con
-el catálogo del momento. También se puede correr a mano: `pnpm catalogo:sync` (reescribe el JSON) o
-`pnpm catalogo:check` (valida sin escribir, pensado para CI). Si la descarga falla pero ya hay un JSON
-commiteado, el build sigue con ese y solo avisa; si los datos SÍ se descargan pero no validan (código
-duplicado, línea sin categoría, número no parseable), el build se corta — un dato roto nunca llega a
-producción.
+- **Qué se publica** lo decide el CRM: productos de marca Kristall con el interruptor «Publicar en
+  kristallfilm.com» prendido, con SKU (es el código y la URL de la ficha) y línea. La ficha técnica
+  (línea, gama, tecnología, VLT, UVR, IR, espesor, garantía) se carga en la misma ficha del CRM.
+- **Precio:** el «precio web» del CRM, que es final con IVA; si está vacío, el precio de venta del CRM
+  (neto) más 21 %. El CRM hace la cuenta y manda el final. `lib/precios.ts` solo lo lee, con el
+  interruptor general `PRECIOS_PUBLICADOS`.
+- **Disponibilidad:** `disponible` = el CRM tiene stock. Sin stock la ficha dice «Próximamente en stock»
+  y el JSON-LD / feed dicen `OutOfStock`.
+- **Frescura:** las páginas de catálogo son ISR de 300 s (`revalidate = 300` y el fetch con el mismo
+  valor). Un cambio en el CRM se ve en la web a los pocos minutos, sin deploy. Productos y líneas nuevos
+  tienen página a pedido (`dynamicParams = true`); un slug inexistente da 404 en la page.
+- **Respaldo:** si el CRM no responde, responde mal o manda el catálogo vacío, se usa
+  `data/catalogo.json`. Lo refresca `scripts/sync-catalogo.mjs` en el `prebuild` (nunca corta el
+  build). `CRM_MOCK=1` usa siempre el respaldo.
 
-**Modelo:** cada fila de la planilla es un `Producto` (código, línea, nicho, categoría, VLT/UVR/IR,
-garantía, espesor). `lib/catalogo.ts` los agrupa en `Linea` (todos los productos que comparten
-"Línea") preservando el orden de la planilla. Dos cosas son editoriales, no vienen de la planilla, y
-viven en `lib/catalogo.ts`:
+**Modelo:** cada producto del CRM es un `Producto` (código, línea, nicho, categoría, VLT/UVR/IR,
+garantía, espesor, precio, disponible). `lib/catalogo.ts` los agrupa en `Linea`. Dos cosas son
+editoriales, no vienen del CRM, y viven en `lib/catalogo.ts`:
 
-- `DESC_KEY_BY_SLUG` — a qué clave de i18n (`products.cat_*_desc`) apunta la descripción de cada línea.
+- `DESC_KEY_BY_SLUG` — a qué clave de i18n (`products.cat_*_desc`) apunta la descripción de cada línea,
+  y `ORDEN_LINEAS`, el orden en que se muestran.
 - `ASSET_SLUG_OVERRIDES` — 4 líneas de nombre compuesto (`keram-x`, `kreflect-silver`, `kwhite-matte`,
   `kdecor-stripe`) cuyo archivo de imagen quedó con un nombre más corto que el slug.
 
-Si aparece una línea nueva en la planilla sin su `descKey`, `lib/catalogo.ts` tira un error explícito
-al importarse — no se puede compilar con una línea muda.
+Una línea nueva publicada desde el CRM aparece sin descripción (y al final de su nicho) hasta que se
+le sume su `descKey`, su traducción y su foto. No rompe el sitio: un error de carga en el CRM no puede
+tumbar la web.
+
+**Google y Meta:** cada ficha emite un `Product` de schema.org (`lib/seo.ts`, `productJsonLd`) con
+`offers`, MPN, categoría de la Google Product Taxonomy y garantía, más las etiquetas Open Graph
+`product:*` que lee Meta. El feed `/api/feed/productos.xml` (RSS con `g:`) sirve para Merchant Center y
+para el catálogo de Meta como fuente programada.
 
 **Imágenes:** `lineaLogoSrc(slug)` y `lineaDestacadaSrc(slug)` arman la ruta desde el slug (o su
 override). Los logos van en `public/Productos/logo-linea/{slug}.svg` (wordmark en negro sólido —
@@ -323,9 +337,8 @@ La lista completa y actualizada vive en `.env.example`, en la raíz del repo —
 Grupos, a alto nivel: sitio público (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`), Payload
 (`PAYLOAD_SECRET`, `DATABASE_URI`), Cloudinary, Resend, y el puente al CRM externo
 (`CRM_BASE_URL`, `CRM_WARRANTY_API_KEY`, `CRM_CLIENT_PORTAL_API_KEY`, `SESSION_SECRET`, `CRM_MOCK`) —
-este último grupo se explica en `CLIENT_PORTAL_API.md` y `WARRANTY_API.md`. El catálogo (esta sección)
-no usa ninguna env var propia: `scripts/sync-catalogo.mjs` apunta a una planilla pública fija, salvo
-que se pise con `CATALOGO_SHEET_ID`.
+este último grupo se explica en `CLIENT_PORTAL_API.md` y `WARRANTY_API.md`. El catálogo usa
+`CRM_BASE_URL` (default `https://crm.kristallfilm.com`) y no necesita key: su endpoint es público.
 
 ---
 
