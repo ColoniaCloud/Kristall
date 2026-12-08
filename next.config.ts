@@ -23,19 +23,19 @@ const CSP = [
   // 'unsafe-inline' y 'unsafe-eval': Next inyecta su bootstrap inline y no hay
   // nonces configurados. Sacarlos exige migrar a CSP con nonce, que es un
   // cambio aparte.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://connect.facebook.net",
   // Ya no hace falta fonts.googleapis.com: las fuentes las autohospeda next/font
   // (lib/fonts.ts) y salen de nuestro propio origen. La plantilla de mail de
   // lib/mail/ sí sigue pidiéndole la hoja a Google, pero eso lo renderiza el
   // cliente de correo y no pasa por este CSP.
   "style-src 'self' 'unsafe-inline'",
   // i.ytimg.com: miniatura del video de /distribuidores-peru (fachada de YouTube).
-  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://i.ytimg.com",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://i.ytimg.com https://www.facebook.com",
   "font-src 'self' data:",
   "media-src 'self' blob:",
   // blob:: el visor 3D (/visor-3d) extrae las texturas del .glb a blob URLs y
   // las lee con fetch; sin esto el modelo carga sin texturas.
-  "connect-src 'self' blob: https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.sentry.io",
+  "connect-src 'self' blob: https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.sentry.io https://www.facebook.com https://connect.facebook.net",
   // El Panel de Cliente registra un service worker (public/cliente/sw.js).
   "worker-src 'self' blob:",
   // El video de /distribuidores-peru se embebe desde youtube-nocookie (sin
