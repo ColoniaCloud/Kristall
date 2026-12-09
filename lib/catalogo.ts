@@ -138,6 +138,18 @@ export function slugify(nombre: string): string {
 }
 
 /**
+ * La línea en el CRM es texto libre, y es fácil cargar el nombre del producto
+ * («Kryon 80») en vez del de la línea («Kryon»). Eso parte la línea en dos y la
+ * deja sin foto, logo ni descripción. Si al sacar el número del final queda una
+ * línea conocida, es esa; un nombre que no conocemos se respeta tal cual.
+ */
+function lineaCanonica(linea: string): string {
+  if (DESC_KEY_BY_SLUG[slugify(linea)]) return linea
+  const sinNumero = linea.replace(/[\s_-]+\d{1,3}\s*%?$/, '')
+  return DESC_KEY_BY_SLUG[slugify(sinNumero)] ? sinNumero : linea
+}
+
+/**
  * Normaliza lo que llega del CRM (o de la copia de respaldo, que puede ser del
  * formato viejo de la planilla, sin precio). Descarta lo que no sirve en vez de
  * romper la página: un producto mal cargado en el CRM no puede tumbar el sitio.
@@ -149,7 +161,7 @@ export function normalizarProductos(crudos: unknown): Producto[] {
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null)
   for (const x of crudos as Partial<ProductoCrm>[]) {
     const codigo = typeof x?.codigo === 'string' ? x.codigo.trim() : ''
-    const linea = typeof x?.linea === 'string' ? x.linea.trim() : ''
+    const linea = typeof x?.linea === 'string' ? lineaCanonica(x.linea.trim()) : ''
     if (!codigo || !linea || !slugify(linea) || vistos.has(codigo.toLowerCase())) continue
     if (x.nicho !== 'autos' && x.nicho !== 'arquitectura') continue
     vistos.add(codigo.toLowerCase())
