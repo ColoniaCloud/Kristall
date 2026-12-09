@@ -62,7 +62,28 @@ export interface Linea {
   garantiaAnios: number | null
   /** Clave i18n de la descripción (namespace `products`). Null = línea nueva sin texto todavía. */
   descKey: string | null
+  /**
+   * Versión del logo subido en el CRM (cambia con cada subida). Null = el CRM
+   * no tiene logo para la línea y se usa el archivo fijo de `public/`.
+   * Ver lineaLogoSrc().
+   */
+  logoVersion: string | null
   productos: Producto[]
+}
+
+/** slug de línea → versión de su logo en el CRM. Llega en `lineas` del catálogo. */
+export type LogosDeLineas = Record<string, string>
+
+/** Lee `lineas` del catálogo del CRM. Descarta lo que no tenga forma: un dato roto no tumba el sitio. */
+export function normalizarLogos(crudas: unknown): LogosDeLineas {
+  const logos: LogosDeLineas = {}
+  if (!Array.isArray(crudas)) return logos
+  for (const l of crudas as { slug?: unknown; logoVersion?: unknown }[]) {
+    if (typeof l?.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(l.slug)) continue
+    if (typeof l.logoVersion !== 'string' || !/^[a-z0-9]{1,20}$/.test(l.logoVersion)) continue
+    logos[l.slug] = l.logoVersion
+  }
+  return logos
 }
 
 /**
@@ -171,7 +192,7 @@ const ORDEN_LINEAS = [
 ]
 
 /** Agrupa productos en líneas, en el orden editorial. */
-function construirLineas(productos: Producto[]): Linea[] {
+function construirLineas(productos: Producto[], logos: LogosDeLineas): Linea[] {
   const porSlug = new Map<string, Producto[]>()
   for (const p of productos) {
     if (!porSlug.has(p.lineaSlug)) porSlug.set(p.lineaSlug, [])
@@ -206,6 +227,7 @@ function construirLineas(productos: Producto[]): Linea[] {
       tecnologia: primero.tecnologia ?? '',
       garantiaAnios: primero.garantiaAnios,
       descKey: DESC_KEY_BY_SLUG[slug] ?? null,
+      logoVersion: logos[slug] ?? null,
       productos: productosDeLinea,
     }
   })
@@ -261,9 +283,10 @@ export interface Catalogo {
 
 export function construirCatalogo(
   productosEnOrden: Producto[],
-  meta: { generadoEl: string | null; fuente: Catalogo['fuente'] },
+  meta: { generadoEl: string | null; fuente: Catalogo['fuente']; logos?: LogosDeLineas },
 ): Catalogo {
-  const lineas = construirLineas(productosEnOrden)
+  const { logos = {}, ...resto } = meta
+  const lineas = construirLineas(productosEnOrden, logos)
   // `productos` sigue el orden de las líneas, así los filtros y listados
   // planos muestran lo mismo que las secciones.
   const productos = lineas.flatMap((l) => l.productos)
@@ -272,7 +295,7 @@ export function construirCatalogo(
   const productoBySlug = new Map(productos.map((p) => [productoSlug(p), p]))
   const nombres = construirNombres(lineas)
   return {
-    ...meta,
+    ...resto,
     productos,
     lineas,
     lineaSlugs: lineas.map((l) => l.slug),
@@ -303,7 +326,22 @@ const ASSET_SLUG_OVERRIDES: Record<string, string> = {
 }
 const assetSlug = (slug: string): string => ASSET_SLUG_OVERRIDES[slug] ?? slug
 
-export const lineaLogoSrc = (slug: string): string => `/Productos/logo-linea/${assetSlug(slug)}.svg`
+/** El logo fijo de la línea, en `public/`. Es el respaldo cuando el CRM no tiene uno. */
+export const lineaLogoFijoSrc = (slug: string): string => `/Productos/logo-linea/${assetSlug(slug)}.svg`
+
+/**
+ * Logo de una línea. Si se subió uno en el CRM, se sirve desde
+ * `/api/catalogo/logo/<slug>/<versión>` (que lo trae del CRM y, si el CRM no
+ * responde, redirige al archivo fijo); la versión cambia con cada subida, así
+ * que se puede cachear para siempre. Si no, el archivo fijo de `public/`.
+ *
+ * Usarlo siempre con `<Image unoptimized>`: el logo del CRM puede ser SVG, y el
+ * optimizador de Next no los procesa.
+ */
+export const lineaLogoSrc = (linea: Pick<Linea, 'slug' | 'logoVersion'>): string =>
+  linea.logoVersion
+    ? `/api/catalogo/logo/${linea.slug}/${linea.logoVersion}`
+    : lineaLogoFijoSrc(linea.slug)
 export const lineaDestacadaSrc = (slug: string): string => `/Productos/destacadas/${assetSlug(slug)}.png`
 
 /**

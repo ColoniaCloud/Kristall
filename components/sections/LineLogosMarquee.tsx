@@ -19,7 +19,7 @@ export default function LineLogosMarquee({ lineas, direction = -1 }: LineLogosMa
       <div ref={logosTrack} className="flex items-center whitespace-nowrap will-change-transform">
         {loopedLineas.map((linea, i) => (
           <div key={`${linea.slug}-${i}`} className="relative shrink-0 w-20 h-6 mx-5 opacity-40">
-            <Image src={lineaLogoSrc(linea.slug)} alt={linea.nombre} fill className="object-contain" sizes="80px" />
+            <Image src={lineaLogoSrc(linea)} unoptimized alt={linea.nombre} fill className="object-contain" sizes="80px" />
           </div>
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import respaldoJson from '@/data/catalogo.json'
-import { construirCatalogo, normalizarProductos, type Catalogo, type Producto } from '@/lib/catalogo'
+import { construirCatalogo, normalizarLogos, normalizarProductos, type Catalogo, type LogosDeLineas, type Producto } from '@/lib/catalogo'
 
 /**
  * De dónde sale el catálogo: el CRM, en vivo.
@@ -28,10 +28,11 @@ function crmBaseUrl(): string {
 }
 
 function respaldo(): Catalogo {
-  const json = respaldoJson as { generadoEl?: string; productos?: unknown }
+  const json = respaldoJson as { generadoEl?: string; productos?: unknown; lineas?: unknown }
   return construirCatalogo(normalizarProductos(json.productos), {
     generadoEl: json.generadoEl ?? null,
     fuente: 'respaldo',
+    logos: normalizarLogos(json.lineas),
   })
 }
 
@@ -45,13 +46,17 @@ async function delCrm(): Promise<Catalogo | null> {
       console.warn(`[catalogo] El CRM respondió ${res.status}; uso la copia de respaldo.`)
       return null
     }
-    const body = (await res.json()) as { generadoEl?: string; productos?: unknown }
+    const body = (await res.json()) as { generadoEl?: string; productos?: unknown; lineas?: unknown }
     const productos = normalizarProductos(body.productos)
     if (productos.length === 0) {
       console.warn('[catalogo] El CRM devolvió el catálogo vacío; uso la copia de respaldo.')
       return null
     }
-    return construirCatalogo(productos, { generadoEl: body.generadoEl ?? null, fuente: 'crm' })
+    return construirCatalogo(productos, {
+      generadoEl: body.generadoEl ?? null,
+      fuente: 'crm',
+      logos: normalizarLogos(body.lineas),
+    })
   } catch (err) {
     console.warn(`[catalogo] No pude leer el CRM (${err instanceof Error ? err.message : err}); uso la copia de respaldo.`)
     return null
@@ -69,8 +74,11 @@ export interface CatalogoSerializado {
   generadoEl: string | null
   fuente: Catalogo['fuente']
   productos: Producto[]
+  logos: LogosDeLineas
 }
 
 export function serializarCatalogo(c: Catalogo): CatalogoSerializado {
-  return { generadoEl: c.generadoEl, fuente: c.fuente, productos: c.productos }
+  const logos: LogosDeLineas = {}
+  for (const l of c.lineas) if (l.logoVersion) logos[l.slug] = l.logoVersion
+  return { generadoEl: c.generadoEl, fuente: c.fuente, productos: c.productos, logos }
 }

@@ -13,7 +13,11 @@ const CatalogoContext = createContext<Catalogo | null>(null)
  */
 export function CatalogoProvider({ catalogo, children }: { catalogo: CatalogoSerializado; children: React.ReactNode }) {
   const valor = useMemo(
-    () => construirCatalogo(catalogo.productos, { generadoEl: catalogo.generadoEl, fuente: catalogo.fuente }),
+    () => construirCatalogo(catalogo.productos, {
+        generadoEl: catalogo.generadoEl,
+        fuente: catalogo.fuente,
+        logos: catalogo.logos,
+      }),
     [catalogo],
   )
   return <CatalogoContext.Provider value={valor}>{children}</CatalogoContext.Provider>

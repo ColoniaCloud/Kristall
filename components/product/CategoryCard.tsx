@@ -37,7 +37,7 @@ export default function CategoryCard({ linea }: CategoryCardProps) {
               {tm(`categoria_${linea.categoria}`)}
             </span>
             <div className="absolute bottom-3 left-4 w-24 h-9">
-              <Image src={lineaLogoSrc(linea.slug)} alt={linea.nombre} fill className="object-contain object-left brightness-0 invert" sizes="96px" />
+              <Image src={lineaLogoSrc(linea)} unoptimized alt={linea.nombre} fill className="object-contain object-left brightness-0 invert" sizes="96px" />
             </div>
           </div>
 

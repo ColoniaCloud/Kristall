@@ -87,7 +87,8 @@ export default function StatsRow() {
             >
               <div className="relative w-full h-7">
                 <Image
-                  src={lineaLogoSrc(linea.slug)}
+                  src={lineaLogoSrc(linea)}
+                  unoptimized
                   alt={linea.nombre}
                   fill
                   sizes="128px"

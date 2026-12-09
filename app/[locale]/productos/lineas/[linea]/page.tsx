@@ -119,7 +119,7 @@ export default async function LineaPage({ params }: PageProps) {
           </div>
 
           <div className="relative w-32 h-16 md:w-56 md:h-28 mb-4">
-            <Image src={lineaLogoSrc(slug)} alt={linea.nombre} fill className="object-contain object-left brightness-0 invert" sizes="(max-width: 768px) 128px, 224px" />
+            <Image src={lineaLogoSrc(linea)} unoptimized alt={linea.nombre} fill className="object-contain object-left brightness-0 invert" sizes="(max-width: 768px) 128px, 224px" />
           </div>
 
           <h1 className="text-2xl md:text-4xl font-medium text-white mb-2 leading-tight" style={{ fontFamily: 'var(--font-display)' }}>
@@ -177,7 +177,7 @@ export default async function LineaPage({ params }: PageProps) {
                 className="flex-shrink-0 md:flex-shrink flex items-center gap-3 bg-white border border-[#E4E4E2] rounded-lg px-4 py-2.5 text-[#5C5C5C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] transition-all shadow-[0_1px_3px_rgba(0,0,0,0.04)] snap-start"
               >
                 <div className="relative w-[60px] h-[30px]">
-                  <Image src={lineaLogoSrc(l.slug)} alt={l.nombre} fill className="object-contain object-left" sizes="60px" />
+                  <Image src={lineaLogoSrc(l)} unoptimized alt={l.nombre} fill className="object-contain object-left" sizes="60px" />
                 </div>
                 <span className="font-medium text-xs">{l.nombre}</span>
               </Link>

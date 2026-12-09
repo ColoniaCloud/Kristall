@@ -90,7 +90,7 @@ export default function ProductsClient() {
       {/* Header de sección */}
       <div className="mb-6 pb-6 border-b border-[#E4E4E2]">
         <div className="relative h-7 w-32 mb-3">
-          <Image src={lineaLogoSrc(linea.slug)} alt={linea.nombre} fill className="object-contain object-left" sizes="128px" />
+          <Image src={lineaLogoSrc(linea)} unoptimized alt={linea.nombre} fill className="object-contain object-left" sizes="128px" />
         </div>
         <p className="text-[13px] font-semibold text-[#0A0A0A] mb-2">{lineTagline(linea.slug)}</p>
         <p className="text-sm text-[#5C5C5C] max-w-[640px] leading-relaxed">{linea.descKey ? tp(linea.descKey) : null}</p>

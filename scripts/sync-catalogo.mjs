@@ -52,6 +52,9 @@ async function main() {
       'El sitio la usa solo si el CRM no responde. No editar a mano: el catálogo se edita en el CRM.',
     generadoEl: body.generadoEl ?? new Date().toISOString(),
     productos,
+    // Líneas con logo subido en el CRM (slug + versión). Si el CRM no responde,
+    // /api/catalogo/logo/<slug> cae al archivo fijo de public/.
+    lineas: Array.isArray(body.lineas) ? body.lineas : [],
   }
   mkdirSync(dirname(OUT), { recursive: true })
   writeFileSync(OUT, JSON.stringify(salida, null, 2) + '\n', 'utf8')

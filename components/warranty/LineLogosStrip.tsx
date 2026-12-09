@@ -82,7 +82,8 @@ export default function LineLogosStrip() {
             >
               <div className="relative w-full h-6">
                 <Image
-                  src={lineaLogoSrc(linea.slug)}
+                  src={lineaLogoSrc(linea)}
+                  unoptimized
                   alt={linea.nombre}
                   fill
                   sizes="96px"
