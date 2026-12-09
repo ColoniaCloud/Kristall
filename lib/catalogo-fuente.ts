@@ -1,12 +1,13 @@
 import { cache } from 'react'
 import respaldoJson from '@/data/catalogo.json'
 import { construirCatalogo, normalizarLogos, normalizarProductos, type Catalogo, type LogosDeLineas, type Producto } from '@/lib/catalogo'
+import { getCotizacionOficial } from '@/lib/cotizacion'
 
 /**
  * De dónde sale el catálogo: el CRM, en vivo.
  *
  * `GET {CRM_BASE_URL}/api/public/catalog` devuelve los productos de marca Kristall
- * que tienen prendido «Publicar en la web», con su ficha y su precio final (ver
+ * que tienen prendido «Publicar en la web», con su ficha y su precio final en dólares (ver
  * crm-polarizados/src/lib/web-catalog.ts). Es público y sin API key: es lo mismo
  * que muestra /productos.
  *
@@ -27,11 +28,22 @@ function crmBaseUrl(): string {
   return (process.env.CRM_BASE_URL || 'https://crm.kristallfilm.com').replace(/\/$/, '')
 }
 
-function respaldo(): Catalogo {
+/**
+ * Pesos por dólar. Manda la cotización del CRM, que es con la que se registran
+ * las ventas; si no vino, se le pregunta a la misma fuente que usa el CRM.
+ */
+async function dolarDe(cotizacion: unknown): Promise<number | null> {
+  const venta = (cotizacion as { venta?: unknown } | null | undefined)?.venta
+  if (typeof venta === 'number' && Number.isFinite(venta) && venta > 0) return venta
+  return (await getCotizacionOficial())?.venta ?? null
+}
+
+async function respaldo(): Promise<Catalogo> {
   const json = respaldoJson as { generadoEl?: string; productos?: unknown; lineas?: unknown }
   return construirCatalogo(normalizarProductos(json.productos), {
     generadoEl: json.generadoEl ?? null,
     fuente: 'respaldo',
+    dolar: await dolarDe(null),
     logos: normalizarLogos(json.lineas),
   })
 }
@@ -46,7 +58,12 @@ async function delCrm(): Promise<Catalogo | null> {
       console.warn(`[catalogo] El CRM respondió ${res.status}; uso la copia de respaldo.`)
       return null
     }
-    const body = (await res.json()) as { generadoEl?: string; productos?: unknown; lineas?: unknown }
+    const body = (await res.json()) as {
+      generadoEl?: string
+      cotizacion?: unknown
+      productos?: unknown
+      lineas?: unknown
+    }
     const productos = normalizarProductos(body.productos)
     if (productos.length === 0) {
       console.warn('[catalogo] El CRM devolvió el catálogo vacío; uso la copia de respaldo.')
@@ -55,6 +72,7 @@ async function delCrm(): Promise<Catalogo | null> {
     return construirCatalogo(productos, {
       generadoEl: body.generadoEl ?? null,
       fuente: 'crm',
+      dolar: await dolarDe(body.cotizacion),
       logos: normalizarLogos(body.lineas),
     })
   } catch (err) {
@@ -73,6 +91,7 @@ export const getCatalogo = cache(async (): Promise<Catalogo> => {
 export interface CatalogoSerializado {
   generadoEl: string | null
   fuente: Catalogo['fuente']
+  dolar: number | null
   productos: Producto[]
   logos: LogosDeLineas
 }
@@ -80,5 +99,5 @@ export interface CatalogoSerializado {
 export function serializarCatalogo(c: Catalogo): CatalogoSerializado {
   const logos: LogosDeLineas = {}
   for (const l of c.lineas) if (l.logoVersion) logos[l.slug] = l.logoVersion
-  return { generadoEl: c.generadoEl, fuente: c.fuente, productos: c.productos, logos }
+  return { generadoEl: c.generadoEl, fuente: c.fuente, dolar: c.dolar, productos: c.productos, logos }
 }

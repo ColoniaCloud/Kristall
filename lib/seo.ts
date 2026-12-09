@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { productoDestacadaSrc, lineaDestacadaSrc, type Producto, type Linea } from '@/lib/catalogo'
-import { precioPublicoDe } from '@/lib/precios'
+import { precioPublicado, precioPublicoDe } from '@/lib/precios'
 
 const BASE = 'https://kristallfilm.com'
 const LOCALES = ['es', 'en', 'de', 'pt'] as const
@@ -86,10 +86,11 @@ export function productJsonLd(
   p: Producto,
   linea: Linea,
   locale: string,
-  { nombre, descripcion }: { nombre: string; descripcion: string },
+  { nombre, descripcion, dolar }: { nombre: string; descripcion: string; dolar: number | null },
 ) {
   const precio = precioPublicoDe(p)
   if (!precio) return null
+  const { monto, moneda } = precioPublicado(precio.usd, dolar)
 
   const url = productUrl(p, locale)
   const additionalProperty = [
@@ -117,8 +118,8 @@ export function productJsonLd(
     offers: {
       '@type': 'Offer',
       url,
-      price: precio.ars.toFixed(2),
-      priceCurrency: 'ARS',
+      price: monto,
+      priceCurrency: moneda,
       availability: p.disponible ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: { '@type': 'Organization', name: 'Kristall Film', url: BASE },
@@ -137,7 +138,7 @@ export function productJsonLd(
  * rastreador de Meta para armar o completar el catálogo desde la página. Se
  * renderizan como `<meta property>` en la page: React 19 las sube al <head>.
  */
-export function productOpenGraphTags(p: Producto): Array<{ property: string; content: string }> {
+export function productOpenGraphTags(p: Producto, dolar: number | null): Array<{ property: string; content: string }> {
   const precio = precioPublicoDe(p)
   const tags = [
     { property: 'product:brand', content: 'Kristall Film' },
@@ -147,9 +148,10 @@ export function productOpenGraphTags(p: Producto): Array<{ property: string; con
     { property: 'product:category', content: googleProductCategory(p).id },
   ]
   if (precio) {
+    const { monto, moneda } = precioPublicado(precio.usd, dolar)
     tags.push(
-      { property: 'product:price:amount', content: precio.ars.toFixed(2) },
-      { property: 'product:price:currency', content: 'ARS' },
+      { property: 'product:price:amount', content: monto },
+      { property: 'product:price:currency', content: moneda },
     )
   }
   return tags

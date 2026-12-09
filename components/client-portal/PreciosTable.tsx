@@ -58,6 +58,8 @@ export default function PreciosTable({ items }: { items: PrecioDeProducto[] }) {
                       ? `−${formatCurrency(p.etiqueta.value)}`
                       : `−${p.etiqueta.value}%`}
                   </Badge>
+                ) : tiene ? (
+                  <Badge variant="outline">Promoción</Badge>
                 ) : (
                   <span className="text-sm text-muted-foreground">Sin descuento</span>
                 )}

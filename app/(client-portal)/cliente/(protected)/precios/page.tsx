@@ -24,7 +24,7 @@ export default async function PreciosPage() {
   // con el 403 del CRM.
   if (levelOf(session) !== 'RESELLER') redirect('/cliente/dashboard')
 
-  const { items, conDescuento } = await loadPortalData(() => getPrices(session.contactId))
+  const { items, conDescuento, ivaIncluido } = await loadPortalData(() => getPrices(session.contactId))
 
   return (
     <div className="flex flex-col gap-6">
@@ -40,7 +40,10 @@ export default async function PreciosPage() {
       {/* El IVA se aclara siempre, no solo cuando hay descuento: es la primera
           pregunta que aparece cuando alguien compara un precio con una factura. */}
       <p className="text-sm text-muted-foreground">
-        Todos los precios incluyen IVA. Los descuentos se aplican solos al registrarse la venta:
+        {ivaIncluido
+          ? 'Todos los precios incluyen IVA.'
+          : 'Precios en pesos al dólar del día (Banco Nación), sin IVA: con factura se suma el 21 %.'}{' '}
+        Los descuentos se aplican solos al registrarse la venta:
         no hace falta pedirlos.
       </p>
     </div>

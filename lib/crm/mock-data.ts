@@ -694,7 +694,7 @@ export function getMockResponse(path: string, method: string, body: unknown): Mo
     })
     return {
       status: 200,
-      data: { items, conDescuento: items.filter((i) => i.descuento > 0).length, ivaIncluido: true },
+      data: { items, conDescuento: items.filter((i) => i.descuento > 0).length, ivaIncluido: false },
     }
   }
 

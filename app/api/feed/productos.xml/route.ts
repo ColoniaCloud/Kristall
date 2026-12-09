@@ -1,6 +1,6 @@
 import esMessages from '@/i18n/messages/es.json'
 import { getCatalogo } from '@/lib/catalogo-fuente'
-import { precioPublicoDe } from '@/lib/precios'
+import { precioPublicado, precioPublicoDe } from '@/lib/precios'
 import { BASE, googleProductCategory, productDescription, productUrl, resolveProductImage } from '@/lib/seo'
 
 /**
@@ -10,7 +10,9 @@ import { BASE, googleProductCategory, productDescription, productUrl, resolvePro
  *
  * Sale del mismo catálogo que las fichas (el CRM), así que trae lo mismo que la
  * web: productos de marca Kristall con «Publicar en la web». Solo van los que
- * tienen precio publicado, porque los dos exigen `price`.
+ * tienen precio publicado, porque los dos exigen `price`. El precio va en pesos, al
+ * dólar del día (son los que cobra el sitio en Argentina); con una promoción
+ * vigente, `price` es el de venta y `sale_price` el promocional.
  *
  * Kristall es marca propia y no tiene GTIN: se identifica por marca + MPN y se
  * declara `identifier_exists=no`, como pide Google para esos casos. Los valores de
@@ -31,6 +33,10 @@ export async function GET() {
     linea.productos.flatMap((p) => {
       const precio = precioPublicoDe(p)
       if (!precio) return []
+      const enFeed = (usd: number) => {
+        const { monto, moneda } = precioPublicado(usd, catalogo.dolar)
+        return `${monto} ${moneda}`
+      }
       const nombre = catalogo.productoNombre(p)
       const lineaTexto = linea.descKey ? textos[linea.descKey] ?? '' : ''
       const campos: Array<[string, string]> = [
@@ -40,7 +46,8 @@ export async function GET() {
         ['link', productUrl(p, LOCALE)],
         ['g:image_link', `${BASE}${resolveProductImage(p)}`],
         ['g:availability', p.disponible ? 'in stock' : 'out of stock'],
-        ['g:price', `${precio.ars.toFixed(2)} ARS`],
+        ['g:price', enFeed(precio.usdAntes ?? precio.usd)],
+        ...(precio.usdAntes ? [['g:sale_price', enFeed(precio.usd)] as [string, string]] : []),
         ['g:condition', 'new'],
         ['g:brand', 'Kristall Film'],
         ['g:mpn', p.codigo],

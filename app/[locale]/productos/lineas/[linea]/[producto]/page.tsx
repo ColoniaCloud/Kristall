@@ -36,11 +36,11 @@ interface RouteParams {
 
 /** Resuelve y valida el par línea/producto de la URL — el producto tiene que existir y pertenecer a esa línea. */
 async function resolveRoute(lineaSlug: string, productoParam: string) {
-  const { getLinea, getProductoBySlug, productoNombre } = await getCatalogo()
+  const { getLinea, getProductoBySlug, productoNombre, dolar } = await getCatalogo()
   const linea = getLinea(lineaSlug)
   const producto = getProductoBySlug(productoParam)
   if (!linea || !producto || producto.lineaSlug !== lineaSlug) return null
-  return { linea, producto, nombre: productoNombre(producto) }
+  return { linea, producto, nombre: productoNombre(producto), dolar }
 }
 
 export async function generateMetadata({ params }: { params: Promise<RouteParams> }) {
@@ -89,7 +89,7 @@ export default async function ProductoPage({ params }: PageProps) {
   setRequestLocale(locale)
   const resolved = await resolveRoute(slug, productoParam)
   if (!resolved) notFound()
-  const { linea, producto, nombre } = resolved
+  const { linea, producto, nombre, dolar } = resolved
 
   const tp = await getTranslations({ locale, namespace: 'products' })
   const nichoLabel = tp(linea.nicho === 'autos' ? 'nicho_autos' : 'nicho_arquitectura')
@@ -109,7 +109,7 @@ export default async function ProductoPage({ params }: PageProps) {
           { '@type': 'ListItem', position: 5, name: nombre, item: `${BASE}/${locale}/productos/lineas/${slug}/${productoParam}` },
         ],
       },
-      productJsonLd(producto, linea, locale, { nombre, descripcion: productDescription(producto, linea, lineaTexto) }),
+      productJsonLd(producto, linea, locale, { nombre, descripcion: productDescription(producto, linea, lineaTexto), dolar }),
     ].filter((n) => n !== null),
   }
 
@@ -158,7 +158,7 @@ export default async function ProductoPage({ params }: PageProps) {
       <StatsRow />
 
       {/* Open Graph de producto para Meta; React las sube al <head>. */}
-      {productOpenGraphTags(producto).map((tag) => (
+      {productOpenGraphTags(producto, dolar).map((tag) => (
         <meta key={tag.property} property={tag.property} content={tag.content} />
       ))}
 

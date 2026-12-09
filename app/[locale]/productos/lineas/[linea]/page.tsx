@@ -91,6 +91,7 @@ export default async function LineaPage({ params }: PageProps) {
           productJsonLd(p, linea, locale, {
             nombre: catalogo.productoNombre(p),
             descripcion: productDescription(p, linea, lineaTexto),
+            dolar: catalogo.dolar,
           }),
         )
         .filter((n) => n !== null),

@@ -13,6 +13,6 @@ export const dynamic = 'force-static'
 export const revalidate = 300
 
 export async function GET() {
-  const { generadoEl, fuente, productos } = await getCatalogo()
-  return NextResponse.json({ generadoEl, fuente, productos })
+  const { generadoEl, fuente, dolar, productos } = await getCatalogo()
+  return NextResponse.json({ generadoEl, fuente, dolar, productos })
 }

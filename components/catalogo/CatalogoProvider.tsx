@@ -16,6 +16,7 @@ export function CatalogoProvider({ catalogo, children }: { catalogo: CatalogoSer
     () => construirCatalogo(catalogo.productos, {
         generadoEl: catalogo.generadoEl,
         fuente: catalogo.fuente,
+        dolar: catalogo.dolar,
         logos: catalogo.logos,
       }),
     [catalogo],

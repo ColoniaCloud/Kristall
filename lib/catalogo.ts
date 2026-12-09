@@ -39,7 +39,7 @@ export interface Producto {
   ir: number | null
   garantiaAnios: number | null
   espesor: Espesor | null
-  /** Precio final al público (ARS, con IVA). Null = «Consultá el precio». */
+  /** Precio final al público (USD, con IVA). Null = «Consultá el precio». */
   precio: Precio | null
   /** Hay stock en el CRM. */
   disponible: boolean
@@ -47,7 +47,10 @@ export interface Producto {
 }
 
 export interface Precio {
-  ars: number
+  /** Lo que se paga, en dólares y con IVA. */
+  usd: number
+  /** Precio sin la promoción, para mostrar tachado. Null si no hay promoción. */
+  usdAntes: number | null
   /** Medida del rollo, ej. "30 m × 1,52 m". Null si el CRM no tiene las medidas. */
   medida: string | null
 }
@@ -166,8 +169,13 @@ export function normalizarProductos(crudos: unknown): Producto[] {
     if (x.nicho !== 'autos' && x.nicho !== 'arquitectura') continue
     vistos.add(codigo.toLowerCase())
     const precio =
-      x.precio && typeof x.precio.ars === 'number' && x.precio.ars > 0
-        ? { ars: x.precio.ars, medida: typeof x.precio.medida === 'string' ? x.precio.medida : null }
+      x.precio && typeof x.precio.usd === 'number' && x.precio.usd > 0
+        ? {
+            usd: x.precio.usd,
+            usdAntes:
+              typeof x.precio.usdAntes === 'number' && x.precio.usdAntes > x.precio.usd ? x.precio.usdAntes : null,
+            medida: typeof x.precio.medida === 'string' ? x.precio.medida : null,
+          }
         : null
     const espesor =
       x.espesor && typeof x.espesor.valor === 'number' && (x.espesor.unidad === 'ply' || x.espesor.unidad === 'mil')
@@ -282,6 +290,8 @@ export interface Catalogo {
   generadoEl: string | null
   /** De dónde salió: el CRM en vivo, o la copia de respaldo. */
   fuente: 'crm' | 'respaldo'
+  /** Pesos por dólar (Banco Nación, venta). Null si no se pudo averiguar: se muestran solo dólares. */
+  dolar: number | null
   productos: Producto[]
   lineas: Linea[]
   lineaSlugs: string[]
@@ -295,7 +305,7 @@ export interface Catalogo {
 
 export function construirCatalogo(
   productosEnOrden: Producto[],
-  meta: { generadoEl: string | null; fuente: Catalogo['fuente']; logos?: LogosDeLineas },
+  meta: { generadoEl: string | null; fuente: Catalogo['fuente']; dolar: number | null; logos?: LogosDeLineas },
 ): Catalogo {
   const { logos = {}, ...resto } = meta
   const lineas = construirLineas(productosEnOrden, logos)

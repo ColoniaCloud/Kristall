@@ -10,7 +10,8 @@ import { useTranslations } from 'next-intl'
 import { productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
 import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { trackLead } from '@/lib/analytics'
-import { precioPublicoDe, formatearArs } from '@/lib/precios'
+import { precioPublicoDe } from '@/lib/precios'
+import ProductPrice from '@/components/product/ProductPrice'
 import AddToCartControl from '@/components/cart/AddToCartControl'
 
 interface ProductDetailProps {
@@ -129,14 +130,7 @@ export default function ProductDetail({ producto }: ProductDetailProps) {
       <div>
         <div className="mb-6 pb-6 border-b border-[#E4E4E2]">
           {precio ? (
-            <div className="mb-5">
-              <p className="text-[12px] uppercase tracking-widest text-[#9A9A9A] mb-1">{t('price_label')}</p>
-              <p className="text-2xl font-medium text-[#0A0A0A] tabular-nums" style={{ fontFamily: 'var(--font-display)' }}>
-                {formatearArs(precio.ars)}
-              </p>
-              {precio.medida && <p className="text-sm text-[#5C5C5C]">{t('price_roll', { medida: precio.medida })}</p>}
-              <p className="text-[11px] text-[#9A9A9A] leading-relaxed mt-1">{t('price_note')}</p>
-            </div>
+            <ProductPrice precio={precio} />
           ) : (
             <p className="mb-5 text-sm text-[#5C5C5C]">{t('price_on_request')}</p>
           )}

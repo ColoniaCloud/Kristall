@@ -7,7 +7,8 @@ import { useTranslations } from 'next-intl'
 import AnimatedBorderCard from '@/components/common/AnimatedBorderCard'
 import { productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
 import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
-import { precioPublicoDe, formatearArs } from '@/lib/precios'
+import { precioPublicoDe, usdEnArs, formatearArs, formatearUsd } from '@/lib/precios'
+import { useMoneda } from '@/lib/moneda'
 import { useCart } from '@/lib/cart'
 import { ShoppingCart } from 'lucide-react'
 
@@ -24,10 +25,13 @@ export default function ProductCard({ producto }: ProductCardProps) {
   // productoDestacadaSrc); si la del producto da 404, cae a la de línea.
   const [imgSrc, setImgSrc] = useState(() => productoDestacadaSrc(producto))
 
-  const { getLinea, productoNombre } = useCatalogo()
+  const { getLinea, productoNombre, dolar } = useCatalogo()
   const linea = getLinea(producto.lineaSlug)
   const nombre = productoNombre(producto)
   const precio = precioPublicoDe(producto)
+  const moneda = useMoneda((s) => s.moneda)
+  const mostrarPrecio = (usd: number) =>
+    moneda === 'ARS' && dolar ? formatearArs(usdEnArs(usd, dolar)) : formatearUsd(usd)
   // "Próximamente en stock" = el CRM no tiene stock de este producto.
   const enStock = producto.disponible
 
@@ -82,7 +86,13 @@ export default function ProductCard({ producto }: ProductCardProps) {
             </div>
             {precio && (
               <p className="-mt-2 mb-3 text-[13px] text-[#5C5C5C]">
-                <span className="text-[15px] font-medium text-[#0A0A0A] tabular-nums">{formatearArs(precio.ars)}</span>
+                {precio.usdAntes && (
+                  <>
+                    <span className="sr-only">{t('price_before')} </span>
+                    <s className="text-[#9A9A9A] tabular-nums mr-1.5">{mostrarPrecio(precio.usdAntes)}</s>
+                  </>
+                )}
+                <span className="text-[15px] font-medium text-[#0A0A0A] tabular-nums">{mostrarPrecio(precio.usd)}</span>
                 {precio.medida && (
                   <>
                     {' · '}

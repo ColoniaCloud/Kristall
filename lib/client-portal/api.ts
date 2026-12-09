@@ -533,11 +533,13 @@ export interface PrecioDeProducto {
   width: number | null
   length: number | null
   imageUrl: string | null
-  /** Precio de lista, IVA incluido. Igual para todos. */
+  /** Precio de lista en pesos (al dólar del día), sin IVA. Igual para todos. */
   precioLista: number
   /** Lo que le sale a este contacto. Igual al de lista si no lleva descuento. */
   precioConDescuento: number
   descuento: number
+  /** El producto tiene un precio promocional vigente, además de la etiqueta que hubiera. */
+  promocion?: boolean
   /** La etiqueta pactada para este producto, o null si va a precio de lista. */
   etiqueta: {
     code: string
