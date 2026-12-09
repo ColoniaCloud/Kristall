@@ -8,6 +8,8 @@ import AnimatedBorderCard from '@/components/common/AnimatedBorderCard'
 import { productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
 import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { precioPublicoDe, formatearArs } from '@/lib/precios'
+import { useCart } from '@/lib/cart'
+import { ShoppingCart } from 'lucide-react'
 
 export interface ProductCardProps {
   producto: Producto
@@ -15,6 +17,9 @@ export interface ProductCardProps {
 
 export default function ProductCard({ producto }: ProductCardProps) {
   const t = useTranslations('product_modal')
+  const tc = useTranslations('cart')
+  const addItem = useCart((s) => s.addItem)
+  const [added, setAdded] = useState(false)
   // Todavía no todos los productos tienen su propia foto (ver
   // productoDestacadaSrc); si la del producto da 404, cae a la de línea.
   const [imgSrc, setImgSrc] = useState(() => productoDestacadaSrc(producto))
@@ -33,10 +38,16 @@ export default function ProductCard({ producto }: ProductCardProps) {
   if (producto.espesor) rows.push([t('spec_thickness'), `${producto.espesor.valor} ${producto.espesor.unidad}`])
   rows.push([t('code_label'), producto.codigo])
 
+  const handleAdd = () => {
+    addItem({ codigo: producto.codigo, nombre, lineaSlug: producto.lineaSlug })
+    setAdded(true)
+    setTimeout(() => setAdded(false), 1500)
+  }
+
   return (
     <AnimatedBorderCard borderRadius={12} className="h-full">
-      <Link href={`/productos/lineas/${producto.lineaSlug}/${productoSlug(producto)}`} className="block h-full">
-        <div className="flex flex-col h-full bg-white rounded-xl overflow-hidden border-[0.5px] border-[#E4E4E2] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_4px_12px_rgba(0,0,0,0.04)]">
+      <div className="flex flex-col h-full bg-white rounded-xl overflow-hidden border-[0.5px] border-[#E4E4E2] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_4px_12px_rgba(0,0,0,0.04)]">
+        <Link href={`/productos/lineas/${producto.lineaSlug}/${productoSlug(producto)}`} className="flex flex-col flex-1">
           {/* Banner: foto + logo + categoría */}
           <div className="relative h-44 flex-shrink-0">
             <Image
@@ -91,8 +102,26 @@ export default function ProductCard({ producto }: ProductCardProps) {
               ))}
             </div>
           </div>
+        </Link>
+
+        {/* Fuera del <Link>: un botón dentro de un <a> es HTML inválido y el click navegaría. */}
+        <div className="px-4 pb-4">
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="w-full flex items-center justify-center gap-1.5 btn-primary px-4 py-2.5 rounded-lg text-sm transition-colors"
+          >
+            {added ? (
+              tc('added')
+            ) : (
+              <>
+                <ShoppingCart size={14} />
+                {tc('add_short')}
+              </>
+            )}
+          </button>
         </div>
-      </Link>
+      </div>
     </AnimatedBorderCard>
   )
 }

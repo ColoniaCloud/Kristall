@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { useCart } from '@/lib/cart'
 import CartItem from './CartItem'
 import QuoteModal from './QuoteModal'
+import WhatsAppOrderButton from './WhatsAppOrderButton'
 import { Link } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 
@@ -70,13 +71,16 @@ export default function CartDrawer() {
               <div className="text-xs text-[#9A9A9A] mb-3">
                 {items.length} {t('references')}
               </div>
-              <button
-                type="button"
-                onClick={() => { closeCart(); setQuoteOpen(true) }}
-                className="w-full btn-primary px-6 py-3 rounded-lg text-sm transition-colors"
-              >
-                {t('request_quote')}
-              </button>
+              <div className="flex flex-col gap-2">
+                <WhatsAppOrderButton onSend={closeCart} />
+                <button
+                  type="button"
+                  onClick={() => { closeCart(); setQuoteOpen(true) }}
+                  className="w-full btn-primary px-6 py-3 rounded-lg text-sm transition-colors"
+                >
+                  {t('request_quote')}
+                </button>
+              </div>
             </div>
           )}
         </SheetContent>

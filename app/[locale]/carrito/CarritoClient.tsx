@@ -7,6 +7,7 @@ import { Link } from '@/i18n/routing'
 import { useCart } from '@/lib/cart'
 import CartItem from '@/components/cart/CartItem'
 import QuoteModal from '@/components/cart/QuoteModal'
+import WhatsAppOrderButton from '@/components/cart/WhatsAppOrderButton'
 
 export default function CarritoClient() {
   const t = useTranslations('cart')
@@ -50,13 +51,16 @@ export default function CarritoClient() {
                 <CartItem key={item.codigo} item={item} />
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setQuoteOpen(true)}
-              className="w-full mt-4 btn-primary px-6 py-3 rounded-lg text-sm transition-colors"
-            >
-              {t('request_quote')}
-            </button>
+            <div className="flex flex-col gap-2 mt-4">
+              <WhatsAppOrderButton />
+              <button
+                type="button"
+                onClick={() => setQuoteOpen(true)}
+                className="w-full btn-primary px-6 py-3 rounded-lg text-sm transition-colors"
+              >
+                {t('request_quote')}
+              </button>
+            </div>
           </div>
         )}
       </div>

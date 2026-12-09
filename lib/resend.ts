@@ -80,6 +80,28 @@ export async function sendLeadNotification(lead: {
   }, 'la notificación de un lead nuevo')
 }
 
+/** Aviso interno: un visitante abrió WhatsApp con un pedido armado en el carrito. */
+export async function sendWhatsAppOrderNotification(order: {
+  cartItems: { productName: string; codigo?: string; quantity?: number }[]
+}) {
+  const itemsHtml = order.cartItems
+    .map((i) => `<li>${escapeHtml(i.productName)}${i.codigo ? ` (${escapeHtml(i.codigo)})` : ''} × ${i.quantity ?? 1}</li>`)
+    .join('')
+
+  await enviar({
+    from: process.env.EMAIL_FROM!,
+    to: process.env.EMAIL_LEADS_TO!,
+    subject: 'Pedido iniciado por WhatsApp desde el carrito',
+    html: `
+      <h2>Alguien abrió WhatsApp con un pedido — Kristall Film</h2>
+      <p>Un visitante armó este pedido en el carrito de kristallfilm.com y tocó «Enviar pedido por WhatsApp».
+      Si llega al chat, el mensaje entra con el mismo detalle. Si no llega, este es el único registro.</p>
+      <h3>Productos:</h3>
+      <ul>${itemsHtml}</ul>
+    `,
+  }, 'el aviso de pedido por WhatsApp')
+}
+
 export async function sendLeadConfirmation(lead: {
   name: string
   email: string

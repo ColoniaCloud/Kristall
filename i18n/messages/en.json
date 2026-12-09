@@ -446,6 +446,8 @@
     "quote_success": "Request sent! We'll contact you soon.",
     "add_to_cart": "Add to quote",
     "added": "✓ Added",
+    "send_whatsapp": "Send order via WhatsApp",
+    "add_short": "Add",
     "coming_soon": "Coming soon"
   },
   "products_page": {
