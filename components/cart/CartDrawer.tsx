@@ -5,14 +5,13 @@ import { X, ShoppingCart } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useCart } from '@/lib/cart'
 import CartItem from './CartItem'
-import QuoteModal from './QuoteModal'
-import WhatsAppOrderButton from './WhatsAppOrderButton'
+import CheckoutModal from './CheckoutModal'
 import { Link } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart } = useCart()
-  const [quoteOpen, setQuoteOpen] = useState(false)
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const t = useTranslations('cart')
 
   const totalItems = items.reduce((acc, i) => acc + i.quantity, 0)
@@ -71,22 +70,19 @@ export default function CartDrawer() {
               <div className="text-xs text-[#9A9A9A] mb-3">
                 {items.length} {t('references')}
               </div>
-              <div className="flex flex-col gap-2">
-                <WhatsAppOrderButton onSend={closeCart} />
-                <button
-                  type="button"
-                  onClick={() => { closeCart(); setQuoteOpen(true) }}
-                  className="w-full btn-primary px-6 py-3 rounded-lg text-sm transition-colors"
-                >
-                  {t('request_quote')}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => { closeCart(); setCheckoutOpen(true) }}
+                className="w-full btn-primary px-6 py-3 rounded-lg text-sm transition-colors"
+              >
+                {t('send_order')}
+              </button>
             </div>
           )}
         </SheetContent>
       </Sheet>
 
-      <QuoteModal open={quoteOpen} onClose={() => setQuoteOpen(false)} />
+      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
     </>
   )
 }

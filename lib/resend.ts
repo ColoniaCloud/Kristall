@@ -80,26 +80,44 @@ export async function sendLeadNotification(lead: {
   }, 'la notificación de un lead nuevo')
 }
 
-/** Aviso interno: un visitante abrió WhatsApp con un pedido armado en el carrito. */
-export async function sendWhatsAppOrderNotification(order: {
-  cartItems: { productName: string; codigo?: string; quantity?: number }[]
+/** Aviso interno: pedido enviado desde el checkout del carrito (y si llegó al CRM). */
+export async function sendWebOrderNotification(order: {
+  name: string
+  email: string
+  whatsapp: string
+  address: string
+  items: { nombre: string; codigo: string; quantity: number }[]
+  wantsDistributorCall: boolean
+  crmSaved: boolean
 }) {
-  const itemsHtml = order.cartItems
-    .map((i) => `<li>${escapeHtml(i.productName)}${i.codigo ? ` (${escapeHtml(i.codigo)})` : ''} × ${i.quantity ?? 1}</li>`)
+  const itemsHtml = order.items
+    .map((i) => `<li>${escapeHtml(i.nombre)} (${escapeHtml(i.codigo)}) × ${i.quantity}</li>`)
     .join('')
+  const total = order.items.reduce((acc, i) => acc + i.quantity, 0)
+  const estadoCrm = order.crmSaved
+    ? 'Ya está cargado en el CRM como lead, con la etiqueta <strong>kristall_web</strong>.'
+    : '<strong>No se pudo guardar en el CRM</strong>: hay que cargar este lead a mano.'
+  const avisoDistribuidor = order.wantsDistributorCall
+    ? '<p><strong>Pidió que lo llame un operador:</strong> puede calificar para precios de nivel distribuidor.</p>'
+    : ''
 
   await enviar({
     from: process.env.EMAIL_FROM!,
     to: process.env.EMAIL_LEADS_TO!,
-    subject: 'Pedido iniciado por WhatsApp desde el carrito',
+    subject: `Nuevo pedido desde la web: ${order.name}${order.wantsDistributorCall ? ' — quiere que lo llamen (distribuidor)' : ''}`,
     html: `
-      <h2>Alguien abrió WhatsApp con un pedido — Kristall Film</h2>
-      <p>Un visitante armó este pedido en el carrito de kristallfilm.com y tocó «Enviar pedido por WhatsApp».
-      Si llega al chat, el mensaje entra con el mismo detalle. Si no llega, este es el único registro.</p>
-      <h3>Productos:</h3>
+      <h2>Nuevo pedido desde el carrito — Kristall Film</h2>
+      <p>${estadoCrm}</p>
+      <p><strong>Nombre:</strong> ${escapeHtml(order.name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(order.email)}</p>
+      <p><strong>WhatsApp:</strong> ${escapeHtml(order.whatsapp)}</p>
+      <p><strong>Dirección:</strong> ${escapeHtml(order.address)}</p>
+      ${avisoDistribuidor}
+      <h3>Productos (${total} rollos):</h3>
       <ul>${itemsHtml}</ul>
+      <p style="color:#9A9A9A;font-size:12px">Su pedido por WhatsApp debería llegar a la línea de ventas con el mismo detalle.</p>
     `,
-  }, 'el aviso de pedido por WhatsApp')
+  }, 'el aviso de pedido desde el carrito')
 }
 
 export async function sendLeadConfirmation(lead: {

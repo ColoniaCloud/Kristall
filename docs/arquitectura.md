@@ -79,7 +79,7 @@ kristall-web/
 │   │   └── CategoryCard.tsx       # Tile de línea (home y /productos/[nicho])
 │   ├── cart/
 │   │   ├── AddToCartControl.tsx   # Selector de cantidad (rollos) + agregar
-│   │   ├── CartDrawer.tsx, CartItem.tsx, QuoteModal.tsx
+│   │   ├── CartDrawer.tsx, CartItem.tsx, CheckoutModal.tsx
 │   └── common/
 ├── payload/
 │   └── collections/
@@ -275,15 +275,28 @@ silencioso — no rompe el build, pero conviene revisar visualmente después de 
 
 ### Carrito de cotización — no es un e-commerce
 
-No hay checkout ni precios. `lib/cart.ts` es un store de zustand con `persist` en `localStorage`
+Los precios no se suman en el carrito (es un pedido, no una compra). `lib/cart.ts` es un store de zustand con `persist` en `localStorage`
 (`skipHydration: true` + un `rehydrate()` manual en `Header.tsx`, para que el primer render en
 cliente coincida con el del servidor y no dispare un warning de hidratación). El flujo: el usuario
-suma productos con cantidad (en rollos) desde la página de producto (`ProductDetail.tsx` →
-`AddToCartControl.tsx`), ve el
-resumen en el drawer del header (`CartDrawer.tsx`) o en `/carrito`, y al pedir la cotización
-(`QuoteModal.tsx`) se manda un `POST /api/leads` con `source: 'cotizacion'` y el detalle de productos
-en `cartItems`. Ese payload queda guardado en Payload (`Leads.cartItems`, con `codigo`) y se manda por
-mail vía Resend — `/api/leads` tiene rate limit (8 cada 10 min por IP).
+suma productos con cantidad (en rollos) desde la ficha del producto (`ProductDetail.tsx` →
+`AddToCartControl.tsx`) o desde las tarjetas del listado (`ProductCard.tsx`), ve el resumen en el
+drawer del header (`CartDrawer.tsx`) o en `/carrito`, y toca **«Enviar pedido»**, que abre el checkout
+(`CheckoutModal.tsx`): nombre, email, WhatsApp y dirección.
+
+Al confirmar, el navegador (sin esperar la respuesta, para que el celular no bloquee el popup) dispara
+`POST /api/pedido-web` y abre `wa.me` con el pedido escrito (`lib/whatsapp.ts`; el mensaje va siempre en
+español). `/api/pedido-web` (rate limit 5 cada 10 min por IP):
+
+1. Crea el lead en el **CRM** (`lib/crm/web-orders.ts` → `POST /api/public/web-orders`, con
+   `CRM_PUBLIC_SITE_API_KEY`): contacto `LEAD` con la etiqueta `kristall_web` y el detalle del pedido en las
+   notas. Si el email o el WhatsApp ya existen, **reutiliza esa ficha** (no duplica) y le agrega la etiqueta.
+2. Si el pedido supera `UMBRAL_DISTRIBUIDOR_ROLLOS` (10) y el visitante marcó la casilla, el lead lleva
+   además la etiqueta `kristall_web_distribuidor`. La regla se vuelve a comprobar en el CRM.
+3. Manda un mail a `EMAIL_LEADS_TO` con todos los datos, diciendo si el CRM lo guardó o si hay que
+   cargarlo a mano. **Si el CRM está caído el pedido no se frena**: sigue el WhatsApp y sigue el mail.
+
+Este flujo ya no pasa por Payload: el formulario viejo de cotización (`QuoteModal` → `/api/leads`,
+`source: 'cotizacion'`) se retiró. `/api/leads` sigue sirviendo a los demás formularios del sitio.
 
 ---
 
@@ -319,8 +332,8 @@ claves en los tres archivos — no hay fallback automático). Los relevantes par
   },
   "cart": {
     "title": "", "add_to_cart": "", "added": "", "quantity_rollos": "",
-    "empty_title": "", "request_quote": "",
-    "quote_title": "", "quote_submit": "", "quote_success": ""
+    "empty_title": "", "send_order": "",
+    "checkout_title": "", "checkout_submit": "", "checkout_success_title": ""
   }
 }
 ```
