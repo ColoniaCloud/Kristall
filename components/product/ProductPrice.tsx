@@ -89,7 +89,10 @@ export default function ProductPrice({ precio }: { precio: Precio }) {
         {dolar && (
           <p className="text-[0.5em] leading-snug text-[#5C5C5C] mt-1.5">
             {moneda === 'USD'
-              ? t('price_in_ars', { monto: formatearArs(usdEnArs(precio.usd, dolar)) })
+              ? t.rich('price_in_ars', {
+                  monto: formatearArs(usdEnArs(precio.usd, dolar)),
+                  b: (texto) => <strong className="font-bold">{texto}</strong>,
+                })
               : t('price_in_usd', { monto: formatearUsd(precio.usd) })}
           </p>
         )}

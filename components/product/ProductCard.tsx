@@ -8,7 +8,6 @@ import AnimatedBorderCard from '@/components/common/AnimatedBorderCard'
 import { productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
 import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { precioPublicoDe, usdEnArs, formatearArs, formatearUsd } from '@/lib/precios'
-import { useMoneda } from '@/lib/moneda'
 import { useCart } from '@/lib/cart'
 import { ShoppingCart } from 'lucide-react'
 
@@ -29,9 +28,6 @@ export default function ProductCard({ producto }: ProductCardProps) {
   const linea = getLinea(producto.lineaSlug)
   const nombre = productoNombre(producto)
   const precio = precioPublicoDe(producto)
-  const moneda = useMoneda((s) => s.moneda)
-  const mostrarPrecio = (usd: number) =>
-    moneda === 'ARS' && dolar ? formatearArs(usdEnArs(usd, dolar)) : formatearUsd(usd)
   // "Próximamente en stock" = el CRM no tiene stock de este producto.
   const enStock = producto.disponible
 
@@ -76,31 +72,34 @@ export default function ProductCard({ producto }: ProductCardProps) {
 
           {/* Cuerpo */}
           <div className="flex flex-col flex-1 p-4">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <p className="text-[16px] font-medium text-[#0A0A0A]" style={{ fontFamily: 'var(--font-display)' }}>{nombre}</p>
-              {!enStock && (
-                <span className="text-[10px] uppercase tracking-wider text-[#9A9A9A] border border-[#E4E4E2] rounded-full px-2 py-0.5 whitespace-nowrap">
-                  {t('coming_soon')}
-                </span>
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="min-w-0">
+                <p className="text-[16px] font-medium text-[#0A0A0A]" style={{ fontFamily: 'var(--font-display)' }}>{nombre}</p>
+                {precio?.medida && (
+                  <p className="mt-0.5 text-[13px] text-[#5C5C5C]">{t('price_roll', { medida: precio.medida })}</p>
+                )}
+                {!enStock && (
+                  <span className="inline-block mt-1.5 text-[10px] uppercase tracking-wider text-[#9A9A9A] border border-[#E4E4E2] rounded-full px-2 py-0.5 whitespace-nowrap">
+                    {t('coming_soon')}
+                  </span>
+                )}
+              </div>
+              {precio && (
+                <div className="flex-shrink-0 text-right tabular-nums whitespace-nowrap">
+                  {precio.usdAntes && (
+                    <p className="text-[12px] leading-tight text-[#9A9A9A]">
+                      <span className="sr-only">{t('price_before')} </span>
+                      <s>{formatearUsd(precio.usdAntes)}</s>
+                    </p>
+                  )}
+                  <p className="text-[16px] font-medium text-[#0A0A0A]">{formatearUsd(precio.usd)}</p>
+                  {/* Sin cotización del día no hay pesos que mostrar. */}
+                  {dolar && (
+                    <p className="mt-0.5 text-[14px] text-[#5C5C5C]">{formatearArs(usdEnArs(precio.usd, dolar))}</p>
+                  )}
+                </div>
               )}
             </div>
-            {precio && (
-              <p className="-mt-2 mb-3 text-[13px] text-[#5C5C5C]">
-                {precio.usdAntes && (
-                  <>
-                    <span className="sr-only">{t('price_before')} </span>
-                    <s className="text-[#9A9A9A] tabular-nums mr-1.5">{mostrarPrecio(precio.usdAntes)}</s>
-                  </>
-                )}
-                <span className="text-[15px] font-medium text-[#0A0A0A] tabular-nums">{mostrarPrecio(precio.usd)}</span>
-                {precio.medida && (
-                  <>
-                    {' · '}
-                    {t('price_roll', { medida: precio.medida })}
-                  </>
-                )}
-              </p>
-            )}
 
             {/* Tabla de datos */}
             <div className="rounded-lg border border-[#E4E4E2] overflow-hidden mt-auto">

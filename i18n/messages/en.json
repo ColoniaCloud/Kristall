@@ -546,7 +546,7 @@
     "price_label": "Reference price",
     "price_roll": "{medida} roll",
     "price_note": "Final price, VAT included. Subject to change; ask for installer pricing.",
-    "price_in_ars": "You pay {monto} in Argentine pesos. Calculated at today’s Banco Nación exchange rate.",
+    "price_in_ars": "You pay <b>{monto}</b> in Argentine pesos. Calculated at today’s Banco Nación exchange rate.",
     "price_in_usd": "Equivalent to {monto}. Calculated at today’s Banco Nación exchange rate.",
     "price_currency": "Price currency",
     "price_show_usd": "Show price in US dollars",

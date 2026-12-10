@@ -546,7 +546,7 @@
     "price_label": "Preço de referência",
     "price_roll": "Rolo {medida}",
     "price_note": "Preço final, IVA incluído. Sujeito a alterações; consulte o preço para instaladores.",
-    "price_in_ars": "Você paga {monto} em pesos argentinos. Calculado com a cotação do dia do Banco Nación.",
+    "price_in_ars": "Você paga <b>{monto}</b> em pesos argentinos. Calculado com a cotação do dia do Banco Nación.",
     "price_in_usd": "Equivale a {monto}. Calculado com a cotação do dia do Banco Nación.",
     "price_currency": "Moeda do preço",
     "price_show_usd": "Ver o preço em dólares",
