@@ -29,6 +29,8 @@ export interface Espesor {
 /** Un producto = un código Kristall (el SKU del CRM). */
 export interface Producto {
   codigo: string
+  /** Nombre en el CRM, ej. "Kryon Nano Carbono 80". Null en el respaldo viejo. Para mostrar, usar productoNombre(). */
+  nombreCrm: string | null
   linea: string
   lineaSlug: string
   nicho: Nicho
@@ -116,6 +118,7 @@ const DESC_KEY_BY_SLUG: Record<string, string> = {
 /** Lo que publica el CRM de cada producto, tal como llega por la API. */
 export interface ProductoCrm {
   codigo: string
+  nombre?: string
   linea: string
   nicho: Nicho
   categoria: Categoria
@@ -183,6 +186,7 @@ export function normalizarProductos(crudos: unknown): Producto[] {
         : null
     productos.push({
       codigo,
+      nombreCrm: typeof x.nombre === 'string' && x.nombre.trim() ? x.nombre.trim() : null,
       linea,
       lineaSlug: slugify(linea),
       nicho: x.nicho,
@@ -254,12 +258,20 @@ function construirLineas(productos: Producto[], logos: LogosDeLineas): Linea[] {
 }
 
 /**
+ * El número comercial: el del final del nombre en el CRM («Kryon Nano Carbono
+ * 80» → "80", «… 05» → "5"). Puede no coincidir con el VLT: la Kryon 80 mide 75.
+ */
+function numeroComercial(nombreCrm: string | null): string | null {
+  const m = nombreCrm?.match(/\s(\d{1,3})\s*%?\s*$/)
+  return m ? String(Number(m[1])) : null
+}
+
+/**
  * Nombre comercial de cada producto, ej. "Klass 15", "Klear 8 mil", "Kaiser".
  *
  * Se arma solo con lo que hace falta para distinguirlo de sus hermanos de
- * línea: si el VLT ya es único dentro de la línea, alcanza con el VLT (la
- * gran mayoría de los casos). Si dos productos de la misma línea comparten
- * VLT (p. ej. Klear 8 mil / 12 mil, ambos VLT 90), se agrega el espesor. Si
+ * línea: el número comercial del CRM, o el VLT si el nombre no trae número.
+ * Si dos productos de la misma línea comparten ese número (p. ej. Klear 8 mil / 12 mil, ambos VLT 90), se agrega el espesor. Si
  * la línea tiene un solo producto, el nombre de línea alcanza.
  */
 function construirNombres(lineas: Linea[]): Record<string, string> {
@@ -270,11 +282,12 @@ function construirNombres(lineas: Linea[]): Record<string, string> {
       for (const p of productos) nombres[p.codigo] = linea.nombre
       continue
     }
-    const vltValores = productos.map((p) => p.vlt)
-    const vltEsUnico = vltValores.every((v) => v != null) && new Set(vltValores).size === productos.length
+    const numero = (p: Producto) => numeroComercial(p.nombreCrm) ?? (p.vlt != null ? `${p.vlt}` : null)
+    const numeros = productos.map(numero)
+    const numeroEsUnico = numeros.every((n) => n != null) && new Set(numeros).size === productos.length
     for (const p of productos) {
-      const etiqueta = vltEsUnico
-        ? `${p.vlt}`
+      const etiqueta = numeroEsUnico
+        ? numero(p)
         : p.espesor
           ? `${p.espesor.valor} ${p.espesor.unidad}`
           : p.codigo
