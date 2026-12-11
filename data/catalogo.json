@@ -1,123 +1,11 @@
 {
-  "_comentario": "Generado por scripts/sync-catalogo.mjs desde Google Sheets. No editar a mano.",
-  "generadoEl": "2026-11-19T22:58:42.004Z",
+  "_comentario": "Copia de respaldo del catálogo del CRM, generada por scripts/sync-catalogo.mjs. El sitio la usa solo si el CRM no responde. No editar a mano: el catálogo se edita en el CRM.",
+  "generadoEl": "2026-12-11T09:55:02.772Z",
   "productos": [
     {
-      "codigo": "KLS05",
-      "linea": "Klass",
-      "lineaSlug": "klass",
-      "nicho": "autos",
-      "categoria": "standard",
-      "tecnologia": "Dyed",
-      "vlt": 5,
-      "uvr": 99,
-      "ir": 20,
-      "garantiaAnios": 2,
-      "espesor": {
-        "valor": 1,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KLS15",
-      "linea": "Klass",
-      "lineaSlug": "klass",
-      "nicho": "autos",
-      "categoria": "standard",
-      "tecnologia": "Dyed",
-      "vlt": 15,
-      "uvr": 92,
-      "ir": 20,
-      "garantiaAnios": 2,
-      "espesor": {
-        "valor": 1,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KRN05",
-      "linea": "Kron",
-      "lineaSlug": "kron",
-      "nicho": "autos",
-      "categoria": "standard",
-      "tecnologia": "Dyed",
-      "vlt": 5,
-      "uvr": 99,
-      "ir": 11,
-      "garantiaAnios": 3,
-      "espesor": {
-        "valor": 1,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KRN15",
-      "linea": "Kron",
-      "lineaSlug": "kron",
-      "nicho": "autos",
-      "categoria": "standard",
-      "tecnologia": "Dyed",
-      "vlt": 15,
-      "uvr": 99,
-      "ir": 11,
-      "garantiaAnios": 3,
-      "espesor": {
-        "valor": 1,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KRN50",
-      "linea": "Kron",
-      "lineaSlug": "kron",
-      "nicho": "autos",
-      "categoria": "standard",
-      "tecnologia": "Dyed",
-      "vlt": 50,
-      "uvr": 99,
-      "ir": 11,
-      "garantiaAnios": 3,
-      "espesor": {
-        "valor": 1,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KRE15",
-      "linea": "Kore",
-      "lineaSlug": "kore",
-      "nicho": "autos",
-      "categoria": "premium",
-      "tecnologia": "Dyed + Sputtering",
-      "vlt": 15,
-      "uvr": 99,
-      "ir": 23,
-      "garantiaAnios": 5,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KRE05",
-      "linea": "Kore",
-      "lineaSlug": "kore",
-      "nicho": "autos",
-      "categoria": "premium",
-      "tecnologia": "Dyed + Sputtering",
-      "vlt": 5,
-      "uvr": 99,
-      "ir": 25,
-      "garantiaAnios": 5,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
       "codigo": "KRB05",
+      "nombre": "Karbon 05",
       "linea": "Karbon",
-      "lineaSlug": "karbon",
       "nicho": "autos",
       "categoria": "premium",
       "tecnologia": "Nano Carbon",
@@ -128,215 +16,143 @@
       "espesor": {
         "valor": 2,
         "unidad": "ply"
-      }
+      },
+      "precio": {
+        "usd": 280,
+        "usdAntes": null,
+        "ars": 463400,
+        "medida": "30 m × 1,52 m"
+      },
+      "disponible": true,
+      "actualizadoEl": "2026-12-11T09:55:02.772Z"
     },
     {
-      "codigo": "KRB15",
-      "linea": "Karbon",
-      "lineaSlug": "karbon",
+      "codigo": "KRE05",
+      "nombre": "Kore 05",
+      "linea": "Kore",
+      "nicho": "autos",
+      "categoria": "premium",
+      "tecnologia": "Dyed + Sputtering",
+      "vlt": 5,
+      "uvr": 99,
+      "ir": 25,
+      "garantiaAnios": 5,
+      "espesor": {
+        "valor": 2,
+        "unidad": "ply"
+      },
+      "precio": {
+        "usd": 200,
+        "usdAntes": null,
+        "ars": 331000,
+        "medida": null
+      },
+      "disponible": true,
+      "actualizadoEl": "2026-12-11T09:55:02.772Z"
+    },
+    {
+      "codigo": "KRE15",
+      "nombre": "Kore 15",
+      "linea": "Kore",
+      "nicho": "autos",
+      "categoria": "premium",
+      "tecnologia": "Dyed + Sputtering",
+      "vlt": 15,
+      "uvr": 99,
+      "ir": 23,
+      "garantiaAnios": 5,
+      "espesor": {
+        "valor": 2,
+        "unidad": "ply"
+      },
+      "precio": {
+        "usd": 200,
+        "usdAntes": null,
+        "ars": 331000,
+        "medida": null
+      },
+      "disponible": true,
+      "actualizadoEl": "2026-12-11T01:08:23.696Z"
+    },
+    {
+      "codigo": "KRY05",
+      "nombre": "Kryon Nano Carbono 05",
+      "linea": "Kryon",
+      "nicho": "autos",
+      "categoria": "standard",
+      "tecnologia": "Nano Carbon",
+      "vlt": 5,
+      "uvr": null,
+      "ir": null,
+      "garantiaAnios": 5,
+      "espesor": null,
+      "precio": {
+        "usd": 189.09,
+        "usdAntes": null,
+        "ars": 312944,
+        "medida": null
+      },
+      "disponible": true,
+      "actualizadoEl": "2026-12-11T09:55:02.772Z"
+    },
+    {
+      "codigo": "KRY15",
+      "nombre": "Kryon Nano Carbono 15",
+      "linea": "Kryon",
+      "nicho": "autos",
+      "categoria": "standard",
+      "tecnologia": "Nano Carbon",
+      "vlt": 15,
+      "uvr": null,
+      "ir": null,
+      "garantiaAnios": 5,
+      "espesor": null,
+      "precio": {
+        "usd": 189.09,
+        "usdAntes": null,
+        "ars": 312944,
+        "medida": null
+      },
+      "disponible": true,
+      "actualizadoEl": "2026-12-11T09:55:02.772Z"
+    },
+    {
+      "codigo": "KRY80",
+      "nombre": "Kryon Nano Carbono  80",
+      "linea": "Kryon",
       "nicho": "autos",
       "categoria": "premium",
       "tecnologia": "Nano Carbon",
-      "vlt": 15,
-      "uvr": 99,
-      "ir": 73,
-      "garantiaAnios": 10,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KNCE05",
-      "linea": "Keram X",
-      "lineaSlug": "keram-x",
-      "nicho": "autos",
-      "categoria": "premium",
-      "tecnologia": "Nano Ceramic",
-      "vlt": 5,
-      "uvr": 99,
-      "ir": 95,
-      "garantiaAnios": 10,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KNCE15",
-      "linea": "Keram X",
-      "lineaSlug": "keram-x",
-      "nicho": "autos",
-      "categoria": "premium",
-      "tecnologia": "Nano Ceramic",
-      "vlt": 15,
-      "uvr": 99,
-      "ir": 95,
-      "garantiaAnios": 10,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KS4-15",
-      "linea": "Krypton",
-      "lineaSlug": "krypton",
-      "nicho": "autos",
-      "categoria": "premium",
-      "tecnologia": "Seguridad",
-      "vlt": 15,
-      "uvr": 99,
-      "ir": 95,
-      "garantiaAnios": 10,
-      "espesor": {
-        "valor": 4,
-        "unidad": "mil"
-      }
-    },
-    {
-      "codigo": "TPUKX",
-      "linea": "PPF",
-      "lineaSlug": "ppf",
-      "nicho": "autos",
-      "categoria": "premium",
-      "tecnologia": "TPU Self-healing",
-      "vlt": null,
+      "vlt": 75,
       "uvr": null,
       "ir": null,
-      "garantiaAnios": 10,
-      "espesor": {
-        "valor": 7.5,
-        "unidad": "mil"
-      }
+      "garantiaAnios": 5,
+      "espesor": null,
+      "precio": {
+        "usd": 189.09,
+        "usdAntes": null,
+        "ars": 312944,
+        "medida": null
+      },
+      "disponible": true,
+      "actualizadoEl": "2026-12-11T09:55:02.772Z"
+    }
+  ],
+  "lineas": [
+    {
+      "slug": "karbon",
+      "nombre": "Karbon",
+      "logoVersion": null
     },
     {
-      "codigo": "KSR70",
-      "linea": "Kaiser",
-      "lineaSlug": "kaiser",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Arq Nano ceramic + sputtering",
-      "vlt": 70,
-      "uvr": 99,
-      "ir": 98,
-      "garantiaAnios": 10,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
+      "slug": "kore",
+      "nombre": "Kore",
+      "logoVersion": null
     },
     {
-      "codigo": "KRF05S",
-      "linea": "KReflect Silver",
-      "lineaSlug": "kreflect-silver",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Arquitectura Espejado",
-      "vlt": 5,
-      "uvr": 99,
-      "ir": 90,
-      "garantiaAnios": 6,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KRF15S",
-      "linea": "KReflect Silver",
-      "lineaSlug": "kreflect-silver",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Arquitectura Espejado",
-      "vlt": 15,
-      "uvr": 99,
-      "ir": 88,
-      "garantiaAnios": 6,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KLR08",
-      "linea": "Klear",
-      "lineaSlug": "klear",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Arquitectura Seguridad",
-      "vlt": 90,
-      "uvr": 25,
-      "ir": 11,
-      "garantiaAnios": 6,
-      "espesor": {
-        "valor": 8,
-        "unidad": "mil"
-      }
-    },
-    {
-      "codigo": "KLR12",
-      "linea": "Klear",
-      "lineaSlug": "klear",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Arquitectura Seguridad",
-      "vlt": 90,
-      "uvr": 25,
-      "ir": 11,
-      "garantiaAnios": 6,
-      "espesor": {
-        "valor": 12,
-        "unidad": "mil"
-      }
-    },
-    {
-      "codigo": "KNG01",
-      "linea": "KNight",
-      "lineaSlug": "knight",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Black out Mate",
-      "vlt": null,
-      "uvr": 99,
-      "ir": null,
-      "garantiaAnios": 6,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KWM01",
-      "linea": "KWhite Matte",
-      "lineaSlug": "kwhite-matte",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Frost Blanco",
-      "vlt": 15,
-      "uvr": 99,
-      "ir": null,
-      "garantiaAnios": 6,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
-    },
-    {
-      "codigo": "KDS01",
-      "linea": "KDecor Stripe",
-      "lineaSlug": "kdecor-stripe",
-      "nicho": "arquitectura",
-      "categoria": "premium",
-      "tecnologia": "Arquitectura Decoracion",
-      "vlt": null,
-      "uvr": 99,
-      "ir": null,
-      "garantiaAnios": 6,
-      "espesor": {
-        "valor": 2,
-        "unidad": "ply"
-      }
+      "slug": "kryon",
+      "nombre": "Kryon",
+      "logoVersion": null
     }
   ]
 }

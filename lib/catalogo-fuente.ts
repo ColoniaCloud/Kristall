@@ -15,10 +15,13 @@ import { getCotizacionOficial } from '@/lib/cotizacion'
  * el CRM se ve en la web a los pocos minutos sin deploy, y las páginas que lo
  * usan pasan a ser ISR con ese mismo intervalo.
  *
- * Si el CRM no responde, responde mal o devuelve un catálogo vacío, se usa la
- * copia de respaldo `data/catalogo.json` (la refresca `scripts/sync-catalogo.mjs`
- * en cada build). Un catálogo vacío se trata como error a propósito: que nadie
- * haya prendido el interruptor no puede dejar el sitio sin productos.
+ * El CRM es la ÚNICA fuente: lo que el CRM no publica (producto desactivado, sin el
+ * interruptor «Publicar», borrado) no aparece, y eso incluye el caso de que no
+ * quede ninguno. Un catálogo vacío es una respuesta válida y no activa el respaldo.
+ *
+ * La copia `data/catalogo.json` solo se usa si el CRM NO responde (caída, timeout,
+ * error). Es la última foto del propio CRM (la regraba `scripts/sync-catalogo.mjs`
+ * en cada build, también cuando está vacía), nunca datos escritos a mano.
  *
  * Con `CRM_MOCK=1` (desarrollo sin CRM) se usa directamente el respaldo.
  */
@@ -64,11 +67,11 @@ async function delCrm(): Promise<Catalogo | null> {
       productos?: unknown
       lineas?: unknown
     }
-    const productos = normalizarProductos(body.productos)
-    if (productos.length === 0) {
-      console.warn('[catalogo] El CRM devolvió el catálogo vacío; uso la copia de respaldo.')
+    if (!Array.isArray(body.productos)) {
+      console.warn('[catalogo] El CRM respondió sin lista de productos; uso la copia de respaldo.')
       return null
     }
+    const productos = normalizarProductos(body.productos)
     return construirCatalogo(productos, {
       generadoEl: body.generadoEl ?? null,
       fuente: 'crm',

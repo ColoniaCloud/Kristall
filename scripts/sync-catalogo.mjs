@@ -9,8 +9,10 @@
  * Corre antes de cada build (script `prebuild`) para que el respaldo no quede
  * viejo.
  *
- * Nunca corta el build: si el CRM no responde, responde mal o devuelve el
- * catálogo vacío, avisa y deja el archivo como está.
+ * Nunca corta el build: si el CRM no responde o responde mal, avisa y deja el
+ * archivo como está. Si responde con el catálogo vacío SÍ lo regraba vacío: el
+ * respaldo tiene que ser la última foto del CRM, no productos viejos que el CRM
+ * ya despublicó.
  *
  * Hasta diciembre 2026 esto bajaba el catálogo de una planilla de Drive, que
  * era la fuente de verdad. Ahora la fuente es el CRM: un producto se edita en
@@ -40,11 +42,11 @@ async function main() {
     return
   }
 
-  const productos = Array.isArray(body?.productos) ? body.productos : []
-  if (productos.length === 0) {
-    console.warn('[catalogo] El CRM devolvió el catálogo vacío: no piso la copia de respaldo.')
+  if (!Array.isArray(body?.productos)) {
+    console.warn('[catalogo] El CRM respondió sin lista de productos: no piso la copia de respaldo.')
     return
   }
+  const productos = body.productos
 
   const salida = {
     _comentario:
