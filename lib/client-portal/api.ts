@@ -533,7 +533,7 @@ export interface PrecioDeProducto {
   width: number | null
   length: number | null
   imageUrl: string | null
-  /** Precio de lista en pesos (al dólar del día), sin IVA. Igual para todos. */
+  /** Precio de lista en pesos (al dólar del día), IVA incluido. Igual para todos. */
   precioLista: number
   /** Lo que le sale a este contacto. Igual al de lista si no lleva descuento. */
   precioConDescuento: number

@@ -6,9 +6,9 @@ export type { Precio }
  * Precio al público por producto, publicado en la ficha, en el JSON-LD y en el
  * feed de productos.
  *
- * Sale del CRM (ver lib/catalogo-fuente.ts) en dólares y con IVA: el «precio de
- * venta» de la ficha, o el de lista + IVA. Con una promoción vigente, `usd` es el
- * promocional y `usdAntes` el de venta. El CRM hace esa cuenta; acá solo se lee y
+ * Sale del CRM (ver lib/catalogo-fuente.ts) en dólares y con IVA: el de
+ * lista, o el editado para la web. Con una promoción vigente, `usd` es el
+ * promocional y `usdAntes` el de lista. El CRM hace esa cuenta; acá solo se lee y
  * se pasa a pesos. Hasta diciembre 2026 había una tabla a mano.
  *
  * Google exige `offers` (o reseñas) en todo `Product`: un producto sin precio no

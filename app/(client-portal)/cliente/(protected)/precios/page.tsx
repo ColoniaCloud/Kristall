@@ -41,7 +41,7 @@ export default async function PreciosPage() {
           pregunta que aparece cuando alguien compara un precio con una factura. */}
       <p className="text-sm text-muted-foreground">
         {ivaIncluido
-          ? 'Todos los precios incluyen IVA.'
+          ? 'Precios en pesos al dólar del día (Banco Nación), con el IVA incluido.'
           : 'Precios en pesos al dólar del día (Banco Nación), sin IVA: con factura se suma el 21 %.'}{' '}
         Los descuentos se aplican solos al registrarse la venta:
         no hace falta pedirlos.
