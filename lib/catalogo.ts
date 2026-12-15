@@ -21,9 +21,18 @@ export type Categoria = 'standard' | 'premium'
 export const NICHOS: Nicho[] = ['autos', 'arquitectura']
 export const CATEGORIAS: Categoria[] = ['standard', 'premium']
 
+/** Cómo se mide el espesor: capas (ply), milésimas de pulgada (mil) o micrones. Es el contrato con el CRM. */
+export const UNIDADES_ESPESOR = ['ply', 'mil', 'micrones'] as const
+export type UnidadEspesor = (typeof UNIDADES_ESPESOR)[number]
+
+/** La unidad como se lee en pantalla: «micrones» cambia con el idioma, las otras no. */
+export function unidadEspesorTexto(unidad: UnidadEspesor, micrones: string): string {
+  return unidad === 'micrones' ? micrones : unidad
+}
+
 export interface Espesor {
   valor: number
-  unidad: 'ply' | 'mil'
+  unidad: UnidadEspesor
 }
 
 /** Un producto = un código Kristall (el SKU del CRM). */
@@ -181,8 +190,8 @@ export function normalizarProductos(crudos: unknown): Producto[] {
           }
         : null
     const espesor =
-      x.espesor && typeof x.espesor.valor === 'number' && (x.espesor.unidad === 'ply' || x.espesor.unidad === 'mil')
-        ? { valor: x.espesor.valor, unidad: x.espesor.unidad }
+      x.espesor && typeof x.espesor.valor === 'number' && UNIDADES_ESPESOR.includes(x.espesor.unidad)
+        ? { valor: x.espesor.valor, unidad: x.espesor.unidad as UnidadEspesor }
         : null
     productos.push({
       codigo,

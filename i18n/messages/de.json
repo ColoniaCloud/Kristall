@@ -557,6 +557,8 @@
     "spec_roll": "Rolle",
     "thickness_hint_ply": "Anzahl der miteinander laminierten Schichten.",
     "thickness_hint_mil": "Tatsächliche Foliendicke, in Tausendstel Zoll (1 Mil = 0,0254 mm).",
+    "thickness_hint_micrones": "Tatsächliche Foliendicke in Mikrometern (1 µm = 0,001 mm; 1 Mil = 25,4 µm).",
+    "thickness_unit_micrones": "µm",
     "form_title": "Fragen zu diesem Produkt?",
     "field_name": "Vollständiger Name",
     "field_name_placeholder": "Ihr Name",

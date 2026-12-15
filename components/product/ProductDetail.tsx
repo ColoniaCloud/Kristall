@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Loader2, CheckCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
+import { productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, unidadEspesorTexto, type Producto } from '@/lib/catalogo'
 import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { trackLead } from '@/lib/analytics'
 import { precioPublicoDe } from '@/lib/precios'
@@ -72,8 +72,8 @@ export default function ProductDetail({ producto }: ProductDetailProps) {
   if (producto.espesor) {
     rows.push({
       label: t('spec_thickness'),
-      value: `${producto.espesor.valor} ${producto.espesor.unidad}`,
-      hint: producto.espesor.unidad === 'ply' ? t('thickness_hint_ply') : t('thickness_hint_mil'),
+      value: `${producto.espesor.valor} ${unidadEspesorTexto(producto.espesor.unidad, t('thickness_unit_micrones'))}`,
+      hint: t(`thickness_hint_${producto.espesor.unidad}`),
     })
   }
   rows.push({ label: t('code_label'), value: producto.codigo })

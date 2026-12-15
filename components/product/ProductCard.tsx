@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { Link } from '@/i18n/routing'
 import { useTranslations } from 'next-intl'
 import AnimatedBorderCard from '@/components/common/AnimatedBorderCard'
-import { productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, type Producto } from '@/lib/catalogo'
+import { productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, unidadEspesorTexto, type Producto } from '@/lib/catalogo'
 import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { precioPublicoDe, usdEnArs, formatearArs, formatearUsd } from '@/lib/precios'
 import { useCart } from '@/lib/cart'
@@ -35,7 +35,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
   if (producto.vlt != null) rows.push(['VLT', `${producto.vlt}%`])
   if (producto.ir != null) rows.push(['IR', `${producto.ir}%`])
   if (producto.uvr != null) rows.push(['UV', `${producto.uvr}%`])
-  if (producto.espesor) rows.push([t('spec_thickness'), `${producto.espesor.valor} ${producto.espesor.unidad}`])
+  if (producto.espesor) rows.push([t('spec_thickness'), `${producto.espesor.valor} ${unidadEspesorTexto(producto.espesor.unidad, t('thickness_unit_micrones'))}`])
   rows.push([t('code_label'), producto.codigo])
 
   const handleAdd = () => {

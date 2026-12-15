@@ -557,6 +557,8 @@
     "spec_roll": "Rollo",
     "thickness_hint_ply": "Cantidad de capas laminadas entre sí.",
     "thickness_hint_mil": "Espesor real de la lámina, en milésimas de pulgada (1 mil = 0,0254 mm).",
+    "thickness_hint_micrones": "Espesor real de la lámina, en micrones (1 micrón = 0,001 mm; 1 mil = 25,4 micrones).",
+    "thickness_unit_micrones": "micrones",
     "form_title": "¿Tenés consultas sobre este producto?",
     "field_name": "Nombre completo",
     "field_name_placeholder": "Tu nombre",

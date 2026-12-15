@@ -557,6 +557,8 @@
     "spec_roll": "Rolo",
     "thickness_hint_ply": "Quantidade de camadas laminadas entre si.",
     "thickness_hint_mil": "Espessura real da película em milésimos de polegada (1 mil = 0,0254 mm).",
+    "thickness_hint_micrones": "Espessura real da película em mícrons (1 mícron = 0,001 mm; 1 mil = 25,4 mícrons).",
+    "thickness_unit_micrones": "mícrons",
     "form_title": "Tem dúvidas sobre este produto?",
     "field_name": "Nome completo",
     "field_name_placeholder": "Seu nome",

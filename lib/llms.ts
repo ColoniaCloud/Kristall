@@ -251,10 +251,11 @@ interferencia en señales de telefonía o GPS. Nanocerámica (Keram X) es la tec
 infrarrojo de la línea automotriz, y permite bajar la temperatura interior sin depender de un tono
 oscuro.
 
-### ¿Qué significan «1 ply», «2 ply» y las medidas en mil?
+### ¿Qué significan «1 ply», «2 ply» y las medidas en mil o en micrones?
 «Ply» son las capas laminadas entre sí: 1 ply es monocapa, 2 ply es bicapa y en general implica mejor
 calidad óptica y durabilidad. Las medidas en mil (milésimas de pulgada) se usan en las láminas donde lo
-que importa es el espesor: seguridad y PPF. A más mil, más resistencia al impacto.
+que importa es el espesor: seguridad y PPF. A más mil, más resistencia al impacto. Los micrones son
+milésimas de milímetro (1 mil = 25,4 micrones): es la misma medida del espesor, en el sistema métrico.
 
 ### ¿El bloqueo UV es 99% en todas las láminas?
 No. Las líneas de control solar bloquean 99% de UV, pero el catálogo tiene excepciones que conviene no

@@ -557,6 +557,8 @@
     "spec_roll": "Roll",
     "thickness_hint_ply": "Number of layers laminated together.",
     "thickness_hint_mil": "Actual film thickness, in thousandths of an inch (1 mil = 0.0254 mm).",
+    "thickness_hint_micrones": "Actual film thickness, in microns (1 micron = 0.001 mm; 1 mil = 25.4 microns).",
+    "thickness_unit_micrones": "microns",
     "form_title": "Questions about this product?",
     "field_name": "Full name",
     "field_name_placeholder": "Your name",
