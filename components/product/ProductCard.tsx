@@ -9,6 +9,7 @@ import { productoSlug, productoDestacadaSrc, lineaDestacadaSrc, lineaLogoSrc, un
 import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 import { precioPublicoDe, usdEnArs, formatearArs, formatearUsd } from '@/lib/precios'
 import { useCart } from '@/lib/cart'
+import { trackAddToCart } from '@/lib/analytics'
 import { ShoppingCart } from 'lucide-react'
 
 export interface ProductCardProps {
@@ -40,6 +41,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
 
   const handleAdd = () => {
     addItem({ codigo: producto.codigo, nombre, lineaSlug: producto.lineaSlug })
+    trackAddToCart(producto.codigo)
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }

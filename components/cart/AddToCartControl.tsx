@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ShoppingCart, Minus, Plus } from 'lucide-react'
 import { useCart } from '@/lib/cart'
+import { trackAddToCart } from '@/lib/analytics'
 import type { Producto } from '@/lib/catalogo'
 
 interface AddToCartControlProps {
@@ -20,6 +21,7 @@ export default function AddToCartControl({ producto, nombre }: AddToCartControlP
 
   const handleAdd = () => {
     addItem({ codigo: producto.codigo, nombre, lineaSlug: producto.lineaSlug }, quantity)
+    trackAddToCart(producto.codigo, quantity)
     setAdded(true)
     setQuantity(1)
     setTimeout(() => setAdded(false), 1500)

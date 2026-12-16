@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { trackContact } from '@/lib/analytics'
 
 const WHATSAPP_NUMBER = '5491160484312'
 const WHATSAPP_MESSAGE = 'Hola! Quiero más información sobre Kristall Film.'
@@ -56,6 +57,7 @@ export default function WhatsAppFloatingButton() {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackContact('boton-flotante')}
           aria-label="Escribinos por WhatsApp"
           aria-hidden={!visible}
           tabIndex={visible ? 0 : -1}
