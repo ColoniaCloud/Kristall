@@ -1,3 +1,7 @@
+'use client'
+
+import { trackContact } from '@/lib/analytics'
+
 /**
  * SocialIcons — fila de iconos de redes con relleno "slide" en hover.
  *
@@ -8,8 +12,8 @@
  *     0 a 100% en hover. Como el SVG interno está anclado al borde opuesto, no se
  *     deforma: el color "entra deslizándose" y rellena el vector.
  *
- * Es un componente sin estado ni efectos — el hover es 100% CSS, así que puede
- * usarse tanto en Server como en Client Components. Respeta `prefers-reduced-motion`.
+ * No tiene estado ni efectos — el hover es 100% CSS. Es Client Component solo
+ * para registrar el clic en WhatsApp. Respeta `prefers-reduced-motion`.
  *
  * @example Uso por defecto (las 5 redes, orden LinkedIn · Email · Facebook · Instagram · WhatsApp)
  * ```tsx
@@ -212,6 +216,7 @@ export default function SocialIcons({
           <li key={network} className="flex">
             <a
               href={url}
+              onClick={network === 'whatsapp' ? () => trackContact('icono-redes') : undefined}
               aria-label={label?.[network] ?? SOCIAL_LABEL[network]}
               {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               className="group/social relative block rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/30"
