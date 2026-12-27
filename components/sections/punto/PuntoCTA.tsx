@@ -3,9 +3,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import PuntoModal from './PuntoModal'
+import { useCatalogo } from '@/components/catalogo/CatalogoProvider'
 
 const stats = [
-  { value: '5 líneas', label: 'Productos disponibles' },
   { value: '10 años', label: 'Garantía PPF' },
   { value: '3 idiomas', label: 'Soporte técnico' },
   { value: '100%', label: 'Garantía de instalación' },
@@ -13,6 +13,8 @@ const stats = [
 
 export default function PuntoCTA() {
   const [open, setOpen] = useState(false)
+  const { lineas } = useCatalogo()
+  const cifras = [{ value: `${lineas.length} líneas`, label: 'Productos disponibles' }, ...stats]
 
   return (
     <>
@@ -51,7 +53,7 @@ export default function PuntoCTA() {
           </div>
 
           <div className="flex justify-center gap-8 mt-12 flex-wrap border-t border-white/[0.08] pt-10">
-            {stats.map(({ value, label }) => (
+            {cifras.map(({ value, label }) => (
               <div key={label} className="text-center">
                 <p className="text-2xl font-medium text-white" style={{ fontFamily: 'var(--font-display)' }}>{value}</p>
                 <p className="text-xs text-white/30 mt-1 uppercase tracking-wider">{label}</p>

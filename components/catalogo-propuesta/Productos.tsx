@@ -404,7 +404,7 @@ function Card({
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 {formatPrecio(linea.precio)}
-                <span className="ml-2 text-sm font-medium tracking-normal text-white/55">+ IVA</span>
+                <span className="ml-2 text-sm font-medium tracking-normal text-white/55">IVA incluido</span>
               </p>
             </>
           ) : (

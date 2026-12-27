@@ -110,7 +110,7 @@ export default function ListaPrecios({
                         style={{ fontFamily: 'var(--font-display)' }}
                       >
                         {formatPrecio(l.precio)}
-                        <span className="block text-[11px] font-normal leading-none text-white/55 lg:mt-0.5 lg:text-xs">+ IVA</span>
+                        <span className="block text-[11px] font-normal leading-none text-white/55 lg:mt-0.5 lg:text-xs">IVA incl.</span>
                       </td>
                       {cotizacion && (
                         <td
@@ -118,7 +118,7 @@ export default function ListaPrecios({
                           style={{ fontFamily: 'var(--font-display)' }}
                         >
                           {formatPesos(l.precio * cotizacion.venta)}
-                          <span className="block text-[11px] font-normal leading-none text-white/55 lg:mt-0.5 lg:text-xs">+ IVA</span>
+                          <span className="block text-[11px] font-normal leading-none text-white/55 lg:mt-0.5 lg:text-xs">IVA incl.</span>
                         </td>
                       )}
                     </tr>

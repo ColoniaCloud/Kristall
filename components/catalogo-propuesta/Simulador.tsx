@@ -28,7 +28,6 @@ const TEXTOS: Record<number, string> = {
   5: 'Máxima privacidad: desde afuera casi no se ve el interior.',
   15: 'Oscuro y elegante, con buena visibilidad de día.',
   50: 'Control solar sin oscurecer demasiado el auto.',
-  80: 'Casi transparente: no cambia el aspecto del auto.',
 }
 
 /**

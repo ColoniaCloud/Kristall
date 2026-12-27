@@ -2,12 +2,9 @@
  * Lanzamiento Línea Automotriz — datos de /catalogo-propuesta.
  *
  * Fichas copiadas a mano de "Lista de precios — Línea Automotriz" (PDF del 29/09/2026).
- * Precios actualizados el 2026-11-05 desde "Catalogo kristall.xlsx", columna
- * "Unidad USD": dólares por rollo. Kryon está en la planilla con precio pero sin
- * códigos ni VLT/IR/UV, así que sus variantes siguen siendo las del PDF.
- * No sale de `catalogo.json` a propósito: la planilla no tiene precios, y Kryon
- * todavía no está cargado ahí. Si cambia un precio o una ficha, se cambia acá
- * Y en el PDF — no hay nada que los sincronice (ver CATALOGO-PROPUESTA.md, D3).
+ * Precios y fichas puestos al día con el CRM el 2026-12-27: dólares por rollo,
+ * finales con IVA, el promocional vigente. No se leen del CRM en vivo: si cambia
+ * un precio o una ficha, se cambia acá — no hay nada que los sincronice.
  */
 
 export type Categoria = 'standard' | 'premium'
@@ -32,7 +29,7 @@ export type Linea = {
   /** Medida del rollo en metros (ancho × largo). */
   rollo: { ancho: number; largo: number }
   garantiaAnios: number
-  /** Precio de lanzamiento por rollo, en dólares (columna "Unidad USD" de Catalogo kristall.xlsx). */
+  /** Precio de lanzamiento por rollo, en dólares y con IVA incluido (el promocional del CRM). */
   precio: number
   variantes: Variante[]
   foto: string
@@ -62,10 +59,10 @@ export const LINEAS: Linea[] = [
     espesor: '1 ply',
     rollo: { ancho: 1.52, largo: 30 },
     garantiaAnios: 2,
-    precio: 135,
+    precio: 90,
     variantes: [
-      { sku: 'KLS05', vlt: 5, ir: 20, uv: 99 },
-      { sku: 'KLS15', vlt: 15, ir: 20, uv: 92 },
+      { sku: 'KLS05', vlt: 5, ir: 49, uv: 99 },
+      { sku: 'KLS15', vlt: 15, ir: 40, uv: 92 },
     ],
     foto: '/Productos/destacadas/klass.png',
     logo: '/Productos/logo-linea/klass.svg',
@@ -80,7 +77,7 @@ export const LINEAS: Linea[] = [
     espesor: '1 ply',
     rollo: { ancho: 1.52, largo: 30 },
     garantiaAnios: 3,
-    precio: 150,
+    precio: 100,
     variantes: [
       { sku: 'KRN05', vlt: 5, ir: 11, uv: 99 },
       { sku: 'KRN15', vlt: 15, ir: 11, uv: 99 },
@@ -99,11 +96,10 @@ export const LINEAS: Linea[] = [
     espesor: '2 ply',
     rollo: { ancho: 1.52, largo: 30 },
     garantiaAnios: 5,
-    precio: 200,
+    precio: 189,
     variantes: [
       { sku: 'KRY05', vlt: 5, ir: 90, uv: 99 },
       { sku: 'KRY15', vlt: 15, ir: 90, uv: 90 },
-      { sku: 'KRY80', vlt: 80, ir: 80, uv: 99 },
     ],
     foto: '/Productos/destacadas/kryon.png',
     logo: '/Productos/logo-linea/kryon.svg',
@@ -154,7 +150,7 @@ export const LINEAS: Linea[] = [
     espesor: '2 ply',
     rollo: { ancho: 1.52, largo: 30 },
     garantiaAnios: 10,
-    precio: 385,
+    precio: 390,
     variantes: [
       { sku: 'KNCE05', vlt: 5, ir: 95, uv: 99 },
       { sku: 'KNCE15', vlt: 15, ir: 95, uv: 99 },
@@ -172,7 +168,7 @@ export const LINEAS: Linea[] = [
     espesor: '4 mil',
     rollo: { ancho: 1.52, largo: 30 },
     garantiaAnios: 10,
-    precio: 460,
+    precio: 465,
     variantes: [{ sku: 'KS4-15', vlt: 15, ir: 95, uv: 99 }],
     foto: '/Productos/destacadas/krypton.png',
     logo: '/Productos/logo-linea/krypton.svg',
@@ -187,7 +183,7 @@ export const LINEAS: Linea[] = [
     espesor: '7.5 mil',
     rollo: { ancho: 1.52, largo: 15 },
     garantiaAnios: 10,
-    precio: 930,
+    precio: 999,
     variantes: [{ sku: 'TPUKX', vlt: null, ir: null, uv: null }],
     foto: '/Productos/destacadas/ppf.png',
     logo: '/Productos/logo-linea/ppf.svg',

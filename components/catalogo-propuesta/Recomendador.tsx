@@ -21,7 +21,7 @@ const OBJETIVOS: { id: Objetivo; label: string; icon: React.ElementType }[] = [
 const TONOS: { id: Tono; label: string; detalle: string }[] = [
   { id: 'oscuro', label: 'Oscuro', detalle: 'VLT 5%' },
   { id: 'intermedio', label: 'Intermedio', detalle: 'VLT 15%' },
-  { id: 'claro', label: 'Claro', detalle: 'VLT 50–80%' },
+  { id: 'claro', label: 'Claro', detalle: 'VLT 50%' },
 ]
 
 type Opcion = { linea: Linea; variante: Variante }
@@ -217,7 +217,7 @@ export default function Recomendador({ lineas, vigente }: { lineas: Linea[]; vig
                     >
                       {formatPrecio(mejor.linea.precio)}
                     </span>
-                    por rollo + IVA
+                    por rollo, IVA incluido
                   </p>
                 )}
                 {texto.alternativa && (
@@ -329,7 +329,7 @@ function Tabla({ lineas, vigente }: { lineas: Linea[]; vigente: boolean }) {
                 {vigente && (
                   <td className="whitespace-nowrap py-3 pl-1.5 pr-3 text-right font-medium tabular-nums lg:pr-6">
                     {formatPrecio(l.precio)}
-                    <span className="block text-[10px] font-normal text-white/55">+ IVA</span>
+                    <span className="block text-[10px] font-normal text-white/55">IVA incl.</span>
                   </td>
                 )}
               </tr>

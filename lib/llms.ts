@@ -196,6 +196,17 @@ export function buildLlmsFullTxt(catalogo: Catalogo): string {
   const garMax = Math.max(...gars)
   const lineaGarMax = LINEAS.find((l) => l.productos.some((p) => p.garantiaAnios === garMax))
   const uvrValores = [...new Set(definidos(todos.map((p) => p.uvr)))].sort((a, b) => b - a)
+  // Las respuestas de la FAQ citan productos puntuales: salen del catálogo para no quedar viejas.
+  const oscuroSinCeramica = todos.find((p) => p.lineaSlug === 'kron' && p.vlt === 5 && p.ir != null)
+  const claroConCeramica = todos.find((p) => p.lineaSlug === 'kaiser' && p.ir != null)
+  const contrasteIr =
+    oscuroSinCeramica && claroConCeramica
+      ? `\nEn este catálogo el contraste es directo: Kron al ${oscuroSinCeramica.vlt}% de VLT rechaza ${oscuroSinCeramica.ir}% de IR, mientras Kaiser al ${claroConCeramica.vlt}% de\nVLT rechaza ${claroConCeramica.ir}%.`
+      : ''
+  const excepcionesUv = todos
+    .filter((p) => p.uvr != null && p.uvr < 99)
+    .map((p) => `${catalogo.productoNombre(p)} declara ${p.uvr}%`)
+    .join(', ')
 
   return `# Kristall Film — base de conocimiento técnica
 
@@ -241,9 +252,7 @@ atraviesa el vidrio con la lámina aplicada. Un VLT de 5% es muy oscuro y da má
 
 ### ¿Qué es el rechazo IR y por qué no es lo mismo que el VLT?
 El rechazo infrarrojo mide qué proporción de la radiación infrarroja —la que se percibe como calor— no
-pasa. Por eso una lámina clara con tecnología cerámica puede rechazar más calor que una oscura sin ella.
-En este catálogo el contraste es directo: Kron al 5% de VLT rechaza 11% de IR, mientras Kaiser al 70% de
-VLT rechaza ${irMax}%.
+pasa. Por eso una lámina clara con tecnología cerámica puede rechazar más calor que una oscura sin ella.${contrasteIr}
 
 ### ¿Qué diferencia hay entre nanocarbono y nanocerámica?
 Nanocarbono (Karbon) usa partículas de carbono: buen rechazo térmico, estabilidad de color y sin
@@ -258,9 +267,8 @@ que importa es el espesor: seguridad y PPF. A más mil, más resistencia al impa
 milésimas de milímetro (1 mil = 25,4 micrones): es la misma medida del espesor, en el sistema métrico.
 
 ### ¿El bloqueo UV es 99% en todas las láminas?
-No. Las líneas de control solar bloquean 99% de UV, pero el catálogo tiene excepciones que conviene no
-generalizar: las láminas de seguridad transparente Klear declaran 25% y Klass 15 declara 92%. El valor
-exacto de cada producto está en las tablas de arriba.
+No. La mayoría bloquea 99% o más, pero conviene no generalizar${excepcionesUv ? `: ${excepcionesUv}` : ''}.
+El valor exacto de cada producto está en las tablas de arriba.
 
 ### ¿Cuánto dura la garantía y qué cubre?
 Va de ${Math.min(...gars)} a ${garMax} años según la línea, y cubre defectos de la lámina —decoloración, burbujas,
