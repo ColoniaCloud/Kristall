@@ -93,7 +93,7 @@ const WARRANTY_STATUSES: Record<string, unknown> = {
     daysRemaining: 0,
     expiresAt: null,
     assetType: 'VEHICLE',
-    installer: { name: 'Vidriería Sur', logoPath: null },
+    installer: { name: 'Vidriería Sur', logoPath: '/api/public/workshop/logo/vidrieria-sur' },
     vehicleType: 'PICKUP',
     plate: 'AB123CD',
     clientEmail: 'cliente@ejemplo.com',

@@ -1,10 +1,12 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { listaAncha } from '@/components/client-portal/ListaAdaptable'
 import EmptyState from '@/components/client-portal/EmptyState'
 import CreateInstallationAction from '@/components/client-portal/CreateInstallationAction'
 import CopiarLinkGarantia from '@/components/client-portal/CopiarLinkGarantia'
 import { formatGarantia } from '@/lib/client-portal/taller-format'
 import type { WorkshopStockRoll } from '@/lib/client-portal/workshop'
 import type { StockRoll } from '@/lib/client-portal/api'
+
+const { Lista, Encabezado, Columna, Cuerpo, Fila, Celda } = listaAncha
 
 /**
  * El stock del instalador: qué rollo, de qué producto, cuánto cubre, y el botón
@@ -56,45 +58,43 @@ export default function StockTable(props: StockTableProps) {
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Rollo</TableHead>
-          <TableHead>Producto</TableHead>
-          <TableHead>Garantía</TableHead>
-          <TableHead className="text-right">Acciones</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <Lista>
+      <Encabezado>
+        <Columna>Rollo</Columna>
+        <Columna>Producto</Columna>
+        <Columna>Garantía</Columna>
+        <Columna className="text-right">Acciones</Columna>
+      </Encabezado>
+      <Cuerpo>
         {/* Los dos `map` viven separados para que cada rama vea su propio tipo
             de rollo. Uno solo con un cast compilaría, pero perdería justo la
             garantía que da la union discriminada: que a la acción de instalar no
             se le pueda pasar un rollo de revendedor. */}
         {props.esRevendedor
           ? props.rolls.map((r) => (
-              <Fila key={r.id} roll={r}>
+              <FilaDeRollo key={r.id} roll={r}>
                 {/* `warrantyUrl` viene null cuando el rollo ya no tiene ninguna
                     instalación sin activar: no hay nada que pasar, y un botón
                     que lleva a "ya fue activada" confunde más de lo que ayuda. */}
                 {r.warrantyUrl ? (
-                  <CopiarLinkGarantia url={r.warrantyUrl} />
+                  <CopiarLinkGarantia url={r.warrantyUrl} className="@max-4xl:h-11 @max-lg:w-full" />
                 ) : (
                   <span className="text-sm text-muted-foreground">Garantía ya activada</span>
                 )}
-              </Fila>
+              </FilaDeRollo>
             ))
           : props.rolls.map((r) => (
-              <Fila key={r.id} roll={r}>
+              <FilaDeRollo key={r.id} roll={r}>
                 <CreateInstallationAction roll={r} />
-              </Fila>
+              </FilaDeRollo>
             ))}
-      </TableBody>
-    </Table>
+      </Cuerpo>
+    </Lista>
   )
 }
 
 /** Las celdas que los dos modos comparten. Lo único que cambia es la acción. */
-function Fila({
+function FilaDeRollo({
   roll,
   children,
 }: {
@@ -102,13 +102,13 @@ function Fila({
   children: React.ReactNode
 }) {
   return (
-    <TableRow>
-      <TableCell className="font-medium tabular-nums">{roll.fullRollCode}</TableCell>
-      <TableCell>{roll.product.name}</TableCell>
-      <TableCell className="text-muted-foreground">
+    <Fila>
+      <Celda zona="detalle" className="font-medium tabular-nums">{roll.fullRollCode}</Celda>
+      <Celda zona="titulo">{roll.product.name}</Celda>
+      <Celda zona="destacado" className="text-muted-foreground">
         {formatGarantia(roll.product.warrantyConfig)}
-      </TableCell>
-      <TableCell className="text-right">{children}</TableCell>
-    </TableRow>
+      </Celda>
+      <Celda zona="accion" className="@4xl:text-right">{children}</Celda>
+    </Fila>
   )
 }

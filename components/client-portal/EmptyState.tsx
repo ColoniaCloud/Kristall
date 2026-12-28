@@ -13,7 +13,7 @@
 export default function EmptyState({ children }: { children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-border bg-card px-4 py-10 text-center">
-      <p className="text-sm text-muted-foreground">{children}</p>
+      <div className="text-sm text-muted-foreground">{children}</div>
     </div>
   )
 }

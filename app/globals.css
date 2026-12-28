@@ -254,194 +254,129 @@ body {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Tema oscuro del Panel CRM de Cliente — escopeado bajo .crm-theme, que   */
-/* se aplica DENTRO de .kf-app-theme (solo en el layout protegido de       */
-/* /cliente, nunca en /cliente/ingresar). Al redeclarar los mismos nombres */
-/* de variable que .kf-app-theme, gana por herencia normal de CSS en ese   */
-/* subárbol sin tocar el login ni el @theme inline de arriba.              */
+/* Tema del Panel CRM de Cliente — escopeado bajo .crm-theme, que se       */
+/* aplica DENTRO de .kf-app-theme (layout protegido de /cliente, nunca en  */
+/* /cliente/ingresar, y el contenido de los diálogos y menús del panel).   */
+/* Al redeclarar los mismos nombres de variable que .kf-app-theme, gana    */
+/* por herencia normal de CSS en ese subárbol sin tocar el login ni el     */
+/* @theme inline de arriba.                                                */
 /*                                                                          */
 /* Las reglas de abajo son CSS plano (sin @layer): en Tailwind v4 eso les  */
 /* da prioridad sobre cualquier utility (que vive en @layer utilities),    */
-/* así se puede re-tematizar Button/Card/Badge vía sus atributos           */
+/* así se puede re-tematizar Button/Card vía sus atributos                 */
 /* data-slot/data-variant SIN editar esos componentes (compartidos con     */
 /* /garantia y el resto del sitio público).                                */
 /* ---------------------------------------------------------------------- */
 .crm-theme {
-  /* ─── Superficies: cuatro pasos de transmisión ──────────────────────── */
-  /* Antes había dos grises casi iguales (0.22 y 0.27) y todo flotaba a la
-     misma altura. Ahora son cuatro escalones parejos, y la altura de una
-     superficie dice cuánto pesa: fondo, panel, card, menú.
+  /* Fondo gris cálido y superficies blancas: la card se separa por contraste
+     de superficie y un borde fino, sin gradientes ni sombras. */
+  --background: #F2F2F0;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --muted: #EDEDEA;
+  --secondary: #EDEDEA;
+  --accent: #EDEDEA;
 
-     El hue pasa de 285 a 70: es el cambio que no se ve y se siente. Los
-     grises azulados se leían fríos, de instrumental; el carbón cálido es
-     además el vecindario del casi-negro de la marca (#1A1A1A). La croma se
-     queda abajo de 0.008 a propósito — es un gris templado, no un sepia. */
-  --background: oklch(0.17 0.005 70);
-  --muted: oklch(0.205 0.005 70);
-  --card: oklch(0.225 0.006 70);
-  --secondary: oklch(0.25 0.006 70);
-  --popover: oklch(0.275 0.007 70);
-  --accent: oklch(0.29 0.007 70);
+  --foreground: #0A0A0A;
+  --card-foreground: #0A0A0A;
+  --popover-foreground: #0A0A0A;
+  --secondary-foreground: #0A0A0A;
+  --accent-foreground: #0A0A0A;
+  --muted-foreground: #5A5A57;
 
-  --foreground: oklch(0.93 0.004 70);
-  --card-foreground: oklch(0.93 0.004 70);
-  --popover-foreground: oklch(0.95 0.004 70);
-  --secondary-foreground: oklch(0.93 0.004 70);
-  --accent-foreground: oklch(0.96 0.004 70);
-  --muted-foreground: oklch(0.67 0.008 70);
+  /* Casi negro para lo seleccionado: la navegación activa tiene que saltar. */
+  --primary: #0A0A0A;
+  --primary-foreground: #FFFFFF;
 
-  /* ─── La acción es luz, no un color ─────────────────────────────────── */
-  /* El --primary era oklch(0.62 0.19 255): un azul de SaaS que no decía
-     Kristall en ninguna parte y que se llevaba el color más saturado de la
-     pantalla para decorar el cromo. Ahora el botón primario y la sección
-     activa son claros sobre oscuro — que es el botón casi-negro sobre claro
-     del sitio público, dado vuelta. Mismo sistema, otra superficie. */
-  --primary: oklch(0.95 0.003 70);
-  --primary-foreground: oklch(0.20 0.005 70);
+  /* El color queda reservado para el estado del negocio. Tonos oscuros
+     porque se usan como texto sobre blanco y sobre su propio tinte al 10%. */
+  --destructive: #C4161C;
+  --destructive-foreground: #FFFFFF;
+  --success: #1C7035;
+  --success-foreground: #FFFFFF;
+  --warning: #855600;
+  --warning-foreground: #FFFFFF;
 
-  /* ─── El color queda reservado para el estado del negocio ───────────── */
-  /* Con el cromo en monocromo, lo único saturado de la pantalla es el dato:
-     vencido, pagado, por vencer. Saltan solos porque no compiten con nada. */
-  --destructive: oklch(0.64 0.20 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --success: oklch(0.74 0.15 155);
-  --success-foreground: oklch(0.18 0.03 155);
-  --warning: oklch(0.80 0.14 80);
-  --warning-foreground: oklch(0.20 0.04 80);
-
-  --border: oklch(1 0 0 / 9%);
-  /* Contra --card (0.27) esto tiene que leerse como un borde de campo, no
-     como una raya perdida — antes era oklch(0.30 …), a un paso de --card, y
-     el input se veía sin borde. 0.42 da un salto de luminosidad que se nota
-     sin ir a un gris claro que grite. */
-  --input: oklch(0.42 0.006 70);
-  --ring: oklch(0.85 0.004 70 / 55%);
-  --radius: 0.5rem;
-  color-scheme: dark;
+  --border: #E4E4E2;
+  /* Más oscuro que --border para que un campo se lea como campo. */
+  --input: #C9C9C5;
+  --ring: rgb(10 10 10 / 45%);
+  --radius: 0.75rem;
+  /* Alto de la barra inferior del celular. Lo usan la barra, el padding de
+     <main> y lo que se fije encima, para que nada quede tapado. */
+  --barra-alto: calc(4rem + env(safe-area-inset-bottom, 0px));
+  color-scheme: light;
   font-family: var(--font-body);
 }
 
-/* El <body> del portal es claro porque lo comparten el login y el panel. En
-   el panel eso asoma al rebotar el scroll en el celular: una franja blanca
-   arriba o abajo de una pantalla oscura. Se resuelve mirando si la página
-   trae el tema del panel, que es lo único que los distingue. */
+/* El <body> del portal es blanco porque lo comparten el login y el panel. En
+   el panel eso asoma al rebotar el scroll en el celular: una franja de otro
+   color. Se resuelve mirando si la página trae el tema del panel, que es lo
+   único que los distingue. */
 html:has(.crm-theme),
 html:has(.crm-theme) body {
-  background-color: oklch(0.17 0.005 70);
+  background-color: #F2F2F0;
 }
 
-/* Botón primario: el mismo relieve de siempre, ahora en luz. Es el botón
-   casi-negro sobre claro del sitio público, invertido para la superficie
-   oscura del panel. */
+/* Botón primario: rojo de marca un paso más oscuro que en .kf-app-theme, para
+   que el texto blanco pase 4,5:1. El secundario amarillo se hereda tal cual. */
 .crm-theme [class~="group/button"][data-variant="default"] {
-  background-image: linear-gradient(to bottom, #EF4247, #E1303A);
-  border-color: oklch(0 0 0 / 12%);
-  color: #FFFFFF;
-  font-weight: 600;
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 70%),
-    0 1px 2px oklch(0 0 0 / 45%);
+  background-color: #D42A30;
 }
 .crm-theme [class~="group/button"][data-variant="default"]:hover {
-  background-image: linear-gradient(to bottom, #F25358, #EB3439);
+  background-color: #C2252B;
 }
 .crm-theme [class~="group/button"][data-variant="default"]:active {
-  background-image: linear-gradient(to bottom, #D42A30, #C2252B);
-  box-shadow: inset 0 1px 2px oklch(0 0 0 / 25%);
+  background-color: #A81F25;
 }
 
-/* Secundario sobre el panel oscuro: contorno amarillo, sin relleno. */
-.crm-theme [class~="group/button"][data-variant="secondary"] {
-  background-image: none;
-  background-color: transparent;
-  border-color: #FFDA2C;
-  color: #FFDA2C;
-  font-weight: 600;
-}
-.crm-theme [class~="group/button"][data-variant="secondary"]:hover {
-  background-color: rgb(255 218 44 / 10%);
-}
-
-/* Outline (terciario): relieve sutil sobre gris de panel */
+/* Outline (terciario): blanco también cuando está sobre el fondo gris. */
 .crm-theme [class~="group/button"][data-variant="outline"] {
-  background-image: linear-gradient(to bottom, oklch(0.29 0.006 70), oklch(0.24 0.006 70));
-  border-color: oklch(1 0 0 / 8%);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 6%);
+  background-color: var(--card);
+  border-color: var(--input);
 }
-.crm-theme [class~="group/button"][data-variant="outline"]:hover {
-  background-image: linear-gradient(to bottom, oklch(0.33 0.006 70), oklch(0.28 0.006 70));
+.crm-theme [class~="group/button"][data-variant="outline"]:hover,
+.crm-theme [class~="group/button"][data-variant="outline"][aria-expanded="true"] {
+  background-color: var(--muted);
 }
 
-/* Cards sin borde: reemplaza el ring-1 ring-foreground/10 de card.tsx por
-   un gradiente vertical sutil como señal de relieve/profundidad. */
+/* Cards: card.tsx dibuja el borde con ring-1; solo se le cambia el color. No
+   se fija el fondo acá para que un hover por utility pueda cambiarlo. */
 .crm-theme [data-slot="card"] {
-  box-shadow: none;
-  background-image: linear-gradient(180deg, oklch(0.24 0.006 70), oklch(0.21 0.006 70));
+  --tw-ring-color: var(--border);
 }
 
-/* sheet.tsx hardcodea bg-white junto a bg-popover (misma prioridad de utility
-   que bg-popover) — sin esta regla el menú mobile quedaría blanco dentro del
-   panel oscuro. La clase crm-theme se aplica directo en el propio
-   SheetContent/DropdownMenuContent (portalan fuera del layout protegido), no
-   en un ancestro, así que hace falta el selector combinado (sin espacio)
-   además del descendiente para cubrir ambos casos. */
-.crm-theme [data-slot="sheet-content"],
-[data-slot="sheet-content"].crm-theme {
-  background-color: var(--popover);
+/* Sin color explícito un borde de Tailwind v4 toma el del texto, o sea casi
+   negro (filas de tabla, pie de diálogo, borde del sheet). Va en la capa base
+   para que utilities como border-destructive sigan ganando. */
+@layer base {
+  .crm-theme,
+  .crm-theme *,
+  .crm-theme *::before,
+  .crm-theme *::after {
+    border-color: var(--border);
+  }
 }
 
-/* Mismo caso que sheet-content: dialog.tsx también hardcodea bg-white. */
-.crm-theme [data-slot="dialog-content"],
-[data-slot="dialog-content"].crm-theme {
-  background-color: var(--popover);
+/* components/ui trae variantes `dark:` que siguen al sistema operativo, no al
+   panel. En un equipo en oscuro los campos quedaban grises, como
+   deshabilitados, y lo destructivo cambiaba de tinte. */
+.crm-theme :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):not(:disabled) {
+  background-color: var(--card);
+}
+.crm-theme [data-slot="badge"][data-variant="destructive"],
+.crm-theme [class~="group/button"][data-variant="destructive"] {
+  background-color: color-mix(in srgb, var(--destructive) 10%, transparent);
+}
+.crm-theme [class~="group/button"][data-variant="destructive"]:hover {
+  background-color: color-mix(in srgb, var(--destructive) 20%, transparent);
 }
 
-/* Sidebar: la sección en la que estás parado usa la misma luz que el botón
-   primario. En una herramienta que se abre todos los días, saber dónde
-   estás parado no puede ser un matiz. */
-.crm-theme [data-slot="nav-link"][data-active="true"] {
-  background-image: linear-gradient(180deg, oklch(0.97 0.003 70), oklch(0.91 0.004 70));
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%);
-}
-
-/* Remap de StatusBadge (components/common/StatusBadge.tsx): sus 5 combinaciones
-   de clases literales se re-mapean a tonos oscuros legibles. Doble scope
-   (.crm-theme ancestro + [data-slot="badge"]) evita filtrarse a /garantia u
-   otros usos públicos de esas mismas clases (ProductCard, ContactForm, etc). */
-.crm-theme [data-slot="badge"].bg-emerald-50 {
-  background-color: oklch(0.27 0.05 155);
-  color: oklch(0.85 0.12 155);
-  border-color: oklch(0.40 0.08 155);
-}
-.crm-theme [data-slot="badge"].bg-amber-50 {
-  background-color: oklch(0.28 0.06 85);
-  color: oklch(0.85 0.15 85);
-  border-color: oklch(0.42 0.10 85);
-}
-.crm-theme [data-slot="badge"].bg-blue-50 {
-  background-color: oklch(0.27 0.06 255);
-  color: oklch(0.82 0.13 255);
-  border-color: oklch(0.42 0.10 255);
-}
-.crm-theme [data-slot="badge"].bg-red-50 {
-  background-color: oklch(0.28 0.08 25);
-  color: oklch(0.82 0.15 25);
-  border-color: oklch(0.42 0.12 25);
-}
-/* ENTREGADA usa bg-emerald-600/10 y se había quedado fuera de esta lista:
-   caia sin remapear, o sea un verde al 10% con texto emerald-800 sobre un
-   panel oscuro — ilegible. Va un escalón más fuerte que TERMINADA, que es
-   lo que significa: entregada está más cerrada que terminada. */
-.crm-theme [data-slot="badge"].bg-emerald-600\/10 {
-  background-color: oklch(0.32 0.07 155);
-  color: oklch(0.88 0.13 155);
-  border-color: oklch(0.46 0.10 155);
-}
-
-.crm-theme [data-slot="badge"].bg-neutral-100 {
-  background-color: oklch(0.28 0.006 70);
-  color: oklch(0.75 0.006 70);
-  border-color: oklch(0.38 0.006 70);
+/* En el panel la variante default de Badge solo marca estados buenos (pagada,
+   confirmado, completado): en negro pesaba más que «Vencida». */
+.crm-theme [data-slot="badge"][data-variant="default"] {
+  background-color: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success);
 }
 
 /* ---------------------------------------------------------------------- */

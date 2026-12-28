@@ -1,4 +1,4 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { listaAngosta } from '@/components/client-portal/ListaAdaptable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import EmptyState from '@/components/client-portal/EmptyState'
@@ -14,6 +14,8 @@ import type {
   PaymentDeclaration,
   PaymentDeclarationStatus,
 } from '@/lib/client-portal/api'
+
+const { Lista, Encabezado, Columna, Cuerpo, Fila, Celda, Etiqueta } = listaAngosta
 
 const DECLARATION_STATUS_LABEL: Record<PaymentDeclarationStatus, string> = {
   PENDING: 'Pendiente de revisión',
@@ -154,50 +156,59 @@ export default function AccountStatement({
             {plan.installmentCount} cuotas · pago {FREQUENCY_LABEL[plan.frequency]} ·{' '}
             {formatCurrency(plan.financedTotal)}
           </p>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Cuota</TableHead>
-                <TableHead>Vence</TableHead>
-                <TableHead>Monto</TableHead>
-                <TableHead>Resta</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead className="text-right">
-                  <span className="sr-only">Registrar un pago</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {plan.installments.map((c) => (
-                <TableRow key={c.id} id={`cuota-${c.id}`}>
-                  <TableCell className="font-medium">
-                    {c.number}/{plan.installmentCount}
-                  </TableCell>
-                  <TableCell>{formatDate(c.dueDate)}</TableCell>
-                  <TableCell>{formatCurrency(c.amount)}</TableCell>
-                  <TableCell>{c.remaining > 0 ? formatCurrency(c.remaining) : '—'}</TableCell>
-                  <TableCell>
-                    <Badge variant={STATUS_VARIANT[c.status]}>{STATUS_LABEL[c.status]}</Badge>
-                  </TableCell>
-                  {/* La puerta al lado de la cuota, con la compra ya elegida:
-                      acá es donde alguien se da cuenta de que tiene que pagar. */}
-                  <TableCell className="text-right">
-                    {c.remaining > 0 && declarables.has(plan.saleId) && (
-                      <RegisterPaymentDialog
-                        pendingSales={account.pendingSales}
-                        ventaInicial={plan.saleId}
-                        trigger={
-                          <Button variant="outline" size="sm">
-                            Registrar pago
-                          </Button>
-                        }
-                      />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <Lista>
+            <Encabezado>
+              <Columna>Cuota</Columna>
+              <Columna>Vence</Columna>
+              <Columna>Monto</Columna>
+              <Columna>Resta</Columna>
+              <Columna>Estado</Columna>
+              <Columna className="text-right">
+                <span className="sr-only">Registrar un pago</span>
+              </Columna>
+            </Encabezado>
+            <Cuerpo>
+              {plan.installments.map((c) => {
+                const sePuedePagar = c.remaining > 0 && declarables.has(plan.saleId)
+                return (
+                  // scroll-mt: las notificaciones saltan acá y la barra de arriba la tapaba.
+                  <Fila key={c.id} id={`cuota-${c.id}`} className="scroll-mt-24">
+                    <Celda zona="titulo" className="font-medium">
+                      <Etiqueta>Cuota</Etiqueta>
+                      {c.number}/{plan.installmentCount}
+                    </Celda>
+                    <Celda zona="detalle">
+                      <Etiqueta>Vence</Etiqueta>
+                      {formatDate(c.dueDate)}
+                    </Celda>
+                    <Celda zona="destacado">{formatCurrency(c.amount)}</Celda>
+                    <Celda zona={c.remaining > 0 && c.remaining !== c.amount ? 'detalle' : 'vacia'}>
+                      <Etiqueta>Resta</Etiqueta>
+                      {c.remaining > 0 ? formatCurrency(c.remaining) : '—'}
+                    </Celda>
+                    <Celda zona="detalle">
+                      <Badge variant={STATUS_VARIANT[c.status]}>{STATUS_LABEL[c.status]}</Badge>
+                    </Celda>
+                    {/* La puerta al lado de la cuota, con la compra ya elegida:
+                        acá es donde alguien se da cuenta de que tiene que pagar. */}
+                    <Celda zona={sePuedePagar ? 'accion' : 'vacia'} className="@2xl:text-right">
+                      {sePuedePagar && (
+                        <RegisterPaymentDialog
+                          pendingSales={account.pendingSales}
+                          ventaInicial={plan.saleId}
+                          trigger={
+                            <Button variant="outline" size="sm" className="@max-2xl:h-11 @max-lg:w-full">
+                              Registrar pago
+                            </Button>
+                          }
+                        />
+                      )}
+                    </Celda>
+                  </Fila>
+                )
+              })}
+            </Cuerpo>
+          </Lista>
         </section>
       ))}
 
@@ -206,40 +217,45 @@ export default function AccountStatement({
         {entries.length === 0 ? (
           <EmptyState>Todavía no hay movimientos en tu cuenta.</EmptyState>
         ) : (
-          <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Detalle</TableHead>
-                  <TableHead className="text-right">Debe</TableHead>
-                  <TableHead className="text-right">Haber</TableHead>
-                  <TableHead className="text-right">Saldo</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {entries.map((e) => (
-                  <TableRow key={`${e.type}-${e.id}`}>
-                    <TableCell className="whitespace-nowrap">{formatDate(e.date)}</TableCell>
-                    <TableCell>{e.description}</TableCell>
-                    <TableCell className="text-right">
-                      {e.debit > 0 ? formatCurrency(e.debit) : '—'}
-                    </TableCell>
-                    <TableCell className="text-right text-success">
-                      {e.credit > 0 ? formatCurrency(e.credit) : '—'}
-                    </TableCell>
-                    <TableCell
-                      className={
-                        e.balance < 0
-                          ? 'text-right font-medium text-success'
-                          : 'text-right font-medium'
-                      }
-                    >
-                      {formatCurrency(e.balance)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-          </Table>
+          <Lista>
+            <Encabezado>
+              <Columna>Fecha</Columna>
+              <Columna>Detalle</Columna>
+              <Columna zona="soloApilada">Importe</Columna>
+              <Columna zona="soloAncha" className="text-right">Debe</Columna>
+              <Columna zona="soloAncha" className="text-right">Haber</Columna>
+              <Columna className="text-right">Saldo</Columna>
+            </Encabezado>
+            <Cuerpo>
+              {entries.map((e) => (
+                <Fila key={`${e.type}-${e.id}`}>
+                  <Celda zona="detalle">{formatDate(e.date)}</Celda>
+                  <Celda zona="titulo" className="@2xl:whitespace-normal">{e.description}</Celda>
+                  {/* Apilada no hay columnas: un solo importe, con signo y color si entra plata. */}
+                  <Celda zona="soloApilada" className={cn('col-start-2 row-start-1 justify-self-end font-semibold whitespace-nowrap', e.credit > 0 && 'text-success')}>
+                    {e.credit > 0
+                      ? `+${formatCurrency(e.credit)}`
+                      : e.debit > 0
+                        ? formatCurrency(e.debit)
+                        : '—'}
+                  </Celda>
+                  <Celda zona="soloAncha" className="@2xl:text-right">
+                    {e.debit > 0 ? formatCurrency(e.debit) : '—'}
+                  </Celda>
+                  <Celda zona="soloAncha" className="text-success @2xl:text-right">
+                    {e.credit > 0 ? formatCurrency(e.credit) : '—'}
+                  </Celda>
+                  <Celda
+                    zona="detalle"
+                    className={cn('font-medium @2xl:text-right', e.balance < 0 && 'text-success')}
+                  >
+                    <Etiqueta>Saldo</Etiqueta>
+                    {formatCurrency(e.balance)}
+                  </Celda>
+                </Fila>
+              ))}
+            </Cuerpo>
+          </Lista>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
           El saldo se calcula como el total de tus compras menos todo lo que pagaste. Si ves un saldo
@@ -254,33 +270,33 @@ export default function AccountStatement({
             Lo que avisaste con &quot;Registrar un pago&quot;. Todavía no descuenta de tu saldo
             hasta que lo confirmemos.
           </p>
-          <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Compra</TableHead>
-                  <TableHead>Monto</TableHead>
-                  <TableHead>Estado</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {declarations.map((d) => (
-                  <TableRow key={d.id}>
-                    <TableCell className="whitespace-nowrap">{formatDate(d.createdAt)}</TableCell>
-                    <TableCell>#{d.saleNumber}</TableCell>
-                    <TableCell>{formatCurrency(d.amount)}</TableCell>
-                    <TableCell>
-                      <Badge variant={DECLARATION_STATUS_VARIANT[d.status]}>
-                        {DECLARATION_STATUS_LABEL[d.status]}
-                      </Badge>
-                      {d.status === 'REJECTED' && d.rejectionReason && (
-                        <p className="mt-1 text-xs text-muted-foreground">{d.rejectionReason}</p>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-          </Table>
+          <Lista>
+            <Encabezado>
+              <Columna>Fecha</Columna>
+              <Columna>Compra</Columna>
+              <Columna>Monto</Columna>
+              <Columna>Estado</Columna>
+            </Encabezado>
+            <Cuerpo>
+              {declarations.map((d) => (
+                <Fila key={d.id}>
+                  <Celda zona="detalle">{formatDate(d.createdAt)}</Celda>
+                  <Celda zona="titulo">
+                    <Etiqueta>Compra</Etiqueta>#{d.saleNumber}
+                  </Celda>
+                  <Celda zona="destacado">{formatCurrency(d.amount)}</Celda>
+                  <Celda zona="detalle" className="@2xl:whitespace-normal">
+                    <Badge variant={DECLARATION_STATUS_VARIANT[d.status]}>
+                      {DECLARATION_STATUS_LABEL[d.status]}
+                    </Badge>
+                    {d.status === 'REJECTED' && d.rejectionReason && (
+                      <p className="mt-1 text-xs text-muted-foreground">{d.rejectionReason}</p>
+                    )}
+                  </Celda>
+                </Fila>
+              ))}
+            </Cuerpo>
+          </Lista>
         </section>
       )}
     </div>

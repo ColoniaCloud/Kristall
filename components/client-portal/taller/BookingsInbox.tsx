@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { formatDateTime, formatFecha, toDatetimeLocal } from '@/lib/client-portal/taller-format'
+import { formatDateTime, formatFecha, toDatetimeLocal, fromDatetimeLocal } from '@/lib/client-portal/taller-format'
 import { vehicleLabel } from '@/lib/vehicle-types'
 import { propertyLabel, goalLabel, timeWindowLabel } from '@/lib/property-types'
 import type { Booking } from '@/lib/client-portal/workshop'
@@ -32,8 +32,8 @@ const ETIQUETA: Record<Booking['status'], string> = {
 }
 
 const COLOR: Record<Booking['status'], string> = {
-  PENDIENTE: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-  CONFIRMADA: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+  PENDIENTE: 'bg-amber-500/15 text-amber-800',
+  CONFIRMADA: 'bg-emerald-500/15 text-emerald-700',
   RECHAZADA: 'bg-muted text-muted-foreground',
   CANCELADA: 'bg-muted text-muted-foreground',
 }
@@ -112,7 +112,7 @@ function Tarjeta({ booking: b }: { booking: Booking }) {
           accion,
           // Se manda con offset para que el CRM guarde el instante y no un texto.
           ...(accion === 'confirmar' && cuando
-            ? { scheduledAt: new Date(cuando).toISOString() }
+            ? { scheduledAt: fromDatetimeLocal(cuando) }
             : {}),
         }),
       })
@@ -167,7 +167,7 @@ function Tarjeta({ booking: b }: { booking: Booking }) {
           href={`https://wa.me/${numeroWa(b.clientPhone)}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-2.5 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-2.5 py-1 text-xs font-medium text-neutral-950 transition-opacity hover:opacity-90"
         >
           <WhatsAppIcon className="size-3.5" />
           Chatear

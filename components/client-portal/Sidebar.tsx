@@ -7,14 +7,22 @@ import { cn } from '@/lib/utils'
 import NavLinks from './NavLinks'
 import type { AccessLevel } from '@/lib/client-portal/session'
 
-export default function Sidebar({ level }: { level: AccessLevel }) {
+export default function Sidebar({
+  level,
+  pedidos,
+}: {
+  level: AccessLevel
+  pedidos: Promise<number> | null
+}) {
   const [collapsed, setCollapsed] = useState(false)
 
   return (
     <aside
+      // Fijo al costado y con scroll propio: con todo el menú a la vista, en una
+      // pantalla baja no entra, y una página larga no tiene que llevárselo.
       className={cn(
-        'hidden md:flex shrink-0 flex-col bg-card py-4 transition-[width] duration-200',
-        collapsed ? 'w-16 items-center px-2' : 'w-56 px-3'
+        'sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto bg-card py-4 [scrollbar-width:thin] transition-[width] duration-200 md:flex',
+        collapsed ? 'w-16 items-center px-2' : 'w-60 px-3'
       )}
     >
       <div
@@ -52,7 +60,7 @@ export default function Sidebar({ level }: { level: AccessLevel }) {
         </button>
       </div>
 
-      <NavLinks level={level} collapsed={collapsed} />
+      <NavLinks level={level} pedidos={pedidos} collapsed={collapsed} />
     </aside>
   )
 }

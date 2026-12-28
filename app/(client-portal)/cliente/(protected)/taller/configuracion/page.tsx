@@ -3,17 +3,23 @@ import { redirect } from 'next/navigation'
 import { getClientSession } from '@/lib/client-portal/session'
 import { loadPortalData } from '@/lib/client-portal/guard'
 import { getWorkshopSettings, listWorkshopServices, listWorkshopPhotos } from '@/lib/client-portal/workshop'
+import { urlImagenTaller } from '@/lib/client-portal/imagen-taller'
 import WorkshopSettingsForm from '@/components/client-portal/taller/WorkshopSettingsForm'
 import PublicPageForm from '@/components/client-portal/taller/PublicPageForm'
 import PhotoAlbumForm from '@/components/client-portal/taller/PhotoAlbumForm'
 import ServicesForm from '@/components/client-portal/taller/ServicesForm'
 import ConfiguracionTabs from '@/components/client-portal/taller/ConfiguracionTabs'
+import { leerTab } from '@/components/client-portal/taller/configuracion-tabs'
 import Recorrido from '@/components/client-portal/Recorrido'
 import PageHeader from '@/components/client-portal/PageHeader'
 
 export const metadata: Metadata = { title: 'Configuración del taller' }
 
-export default async function ConfiguracionPage() {
+export default async function ConfiguracionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>
+}) {
   const session = await getClientSession()
   if (!session) redirect('/cliente/ingresar')
 
@@ -25,13 +31,14 @@ export default async function ConfiguracionPage() {
     loadPortalData(() => listWorkshopPhotos(session.contactId)),
   ])
 
-  // El CRM devuelve la ruta relativa del logo; el navegador tiene que pedirla
-  // al CRM, no a este sitio. Se arma acá y no en el componente para no exponer
-  // la URL del CRM en el bundle del cliente más de lo necesario.
-  const crm = (process.env.CRM_BASE_URL ?? '').replace(/\/$/, '')
-  const logoSrc = settings.logoUrl ? `${crm}${settings.logoUrl}` : null
-  const heroSrc = settings.heroUrl ? `${crm}${settings.heroUrl}` : null
-  const teamSrc = settings.teamUrl ? `${crm}${settings.teamUrl}` : null
+  const tab = leerTab((await searchParams).tab)
+
+  // Las imágenes van por rutas propias: la CSP bloquea el dominio del CRM.
+  const logoSrc = settings.logoUrl ? urlImagenTaller('logo') : null
+  const heroSrc = settings.heroUrl ? urlImagenTaller('hero') : null
+  // El CRM de demostración no sirve la foto de equipo.
+  const teamSrc = settings.teamUrl && !session.demo ? urlImagenTaller('team') : null
+  const fotos = photos.map((p) => ({ ...p, url: `/api/portal/workshop/photos/${p.id}/imagen` }))
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -41,7 +48,7 @@ export default async function ConfiguracionPage() {
         description="Cómo te ven tus clientes en las garantías que generás y en tu página pública."
       />
       <ConfiguracionTabs
-        tabInicial={session.demo ? 'pagina' : 'general'}
+        tabInicial={tab ?? (session.demo ? 'pagina' : 'general')}
         general={<WorkshopSettingsForm settings={settings} logoSrc={logoSrc} />}
         pagina={
           // En demostración la página pública vive bajo /demo/, que es el
@@ -54,7 +61,7 @@ export default async function ConfiguracionPage() {
             demo={Boolean(session.demo)}
           />
         }
-        album={<PhotoAlbumForm photos={photos} />}
+        album={<PhotoAlbumForm photos={fotos} />}
         servicios={
           // El selector de rubro por servicio solo aparece si el taller marco
           // los dos: a quien hace una sola cosa no se le pregunta lo que ya

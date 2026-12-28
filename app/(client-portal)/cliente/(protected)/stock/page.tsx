@@ -8,7 +8,7 @@ import StockTable from '@/components/client-portal/StockTable'
 import PageHeader from '@/components/client-portal/PageHeader'
 import Recorrido from '@/components/client-portal/Recorrido'
 
-export const metadata: Metadata = { title: 'Stock' }
+export const metadata: Metadata = { title: 'Mis rollos' }
 
 export default async function StockPage() {
   const session = await getClientSession()
@@ -41,7 +41,7 @@ export default async function StockPage() {
     <div className="flex flex-col gap-6">
       <Recorrido pantalla="stock" activo={Boolean(session.demo)} />
       <PageHeader
-        title="Stock de rollos"
+        title="Mis rollos"
         description={
           esRevendedor
             ? 'Los rollos que tenés en tu poder. De cada uno podés copiar el link de garantía para pasárselo a quien se lo compre.'

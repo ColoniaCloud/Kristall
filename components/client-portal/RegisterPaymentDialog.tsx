@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2, Paperclip, Wallet, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -93,6 +93,7 @@ export default function RegisterPaymentDialog({
   pendingSales,
   trigger,
   ventaInicial,
+  abreDesdeUrl = false,
 }: {
   pendingSales: PendingSale[]
   /**
@@ -107,10 +108,13 @@ export default function RegisterPaymentDialog({
    * sería pedirle a la persona que repita algo que ya dijo con el clic.
    */
   ventaInicial?: string
+  /** Se abre solo con `?informar=pago`. Una sola instancia por página. */
+  abreDesdeUrl?: boolean
 }) {
   const router = useRouter()
   const inputFile = useRef<HTMLInputElement>(null)
   const [abierto, setAbierto] = useState(false)
+  const pedidoPorUrl = useSearchParams().get('informar') === 'pago' && abreDesdeUrl
   const [enviando, setEnviando] = useState(false)
   const [procesandoArchivo, setProcesandoArchivo] = useState(false)
   const porDefecto =
@@ -156,6 +160,16 @@ export default function RegisterPaymentDialog({
     setComprobante(null)
   }
 
+  function cambiar(open: boolean) {
+    setAbierto(open)
+    // Sin el parámetro, recargar no lo vuelve a abrir.
+    if (!open && pedidoPorUrl) {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('informar')
+      window.history.replaceState(null, '', url.pathname + url.search)
+    }
+  }
+
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
     const monto = Number(amount)
@@ -184,7 +198,7 @@ export default function RegisterPaymentDialog({
         return
       }
       toast.success('Pago declarado. Lo vamos a confirmar en breve.')
-      setAbierto(false)
+      cambiar(false)
       reset()
       router.refresh()
     } catch {
@@ -196,9 +210,9 @@ export default function RegisterPaymentDialog({
 
   return (
     <Dialog
-      open={abierto}
+      open={abierto || pedidoPorUrl}
       onOpenChange={(open) => {
-        setAbierto(open)
+        cambiar(open)
         if (!open) reset()
       }}
     >
@@ -337,7 +351,7 @@ export default function RegisterPaymentDialog({
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setAbierto(false)}>
+            <Button type="button" variant="outline" onClick={() => cambiar(false)}>
               Cancelar
             </Button>
             <Button type="submit" disabled={enviando || procesandoArchivo}>

@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Copy, Check, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 /**
  * El link de garantía de un rollo, para que el revendedor se lo pase a quien se
@@ -27,7 +28,16 @@ import { Button } from '@/components/ui/button'
 // Que el navegador sepa compartir no cambia mientras la página está abierta.
 const sinSuscripcion = () => () => {}
 
-export default function CopiarLinkGarantia({ url }: { url: string }) {
+export default function CopiarLinkGarantia({
+  url,
+  variant = 'outline',
+  className,
+}: {
+  url: string
+  /** Donde compartir es la acción principal de la pantalla. */
+  variant?: 'default' | 'outline'
+  className?: string
+}) {
   const [copiado, setCopiado] = useState(false)
   // `navigator` no existe en el servidor: el snapshot de servidor dice `false` y
   // React recién usa el del cliente después de hidratar, así no se desincroniza.
@@ -69,7 +79,7 @@ export default function CopiarLinkGarantia({ url }: { url: string }) {
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={compartir} className="shrink-0">
+    <Button type="button" variant={variant} size="sm" onClick={compartir} className={cn('shrink-0', className)}>
       {copiado ? (
         <Check className="size-4" />
       ) : puedeCompartir ? (
@@ -77,7 +87,7 @@ export default function CopiarLinkGarantia({ url }: { url: string }) {
       ) : (
         <Copy className="size-4" />
       )}
-      {copiado ? 'Copiado' : puedeCompartir ? 'Compartir garantía' : 'Copiar garantía'}
+      {copiado ? 'Copiado' : puedeCompartir ? 'Compartir garantía' : 'Copiar link'}
     </Button>
   )
 }

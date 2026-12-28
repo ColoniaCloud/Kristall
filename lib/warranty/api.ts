@@ -70,8 +70,8 @@ export interface WarrantyStatus extends Partial<DatosObra> {
 /**
  * Convierte una ruta de asset del CRM en una URL absoluta.
  *
- * Las imágenes que sirve el CRM —hoy, el logo del taller— no están en este
- * sitio. Sin esto, el navegador las pediría a kristallfilm.com y daría 404.
+ * Es para lo que se ve fuera del sitio, como el mail: en las páginas la CSP
+ * bloquea el dominio del CRM y las imágenes se sirven desde acá.
  */
 export function crmAssetUrl(path: string | null): string | null {
   if (!path) return null

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getStatus, crmAssetUrl, type WarrantyStatus } from '@/lib/warranty/api'
+import { getStatus, type WarrantyStatus } from '@/lib/warranty/api'
 import { CrmApiError } from '@/lib/crm/api'
 import WarrantyTokenView from '@/components/warranty/WarrantyTokenView'
 
@@ -35,7 +35,8 @@ export default async function TokenPage({ params }: Props) {
     <WarrantyTokenView
       token={token}
       initialStatus={status}
-      logoUrl={crmAssetUrl(status.installer?.logoPath ?? null)}
+      // Por este sitio: la CSP bloquea las imágenes del dominio del CRM.
+      logoUrl={status.installer?.logoPath ? `/api/garantia/${encodeURIComponent(token)}/logo` : null}
     />
   )
 }

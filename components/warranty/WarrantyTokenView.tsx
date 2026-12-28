@@ -17,7 +17,7 @@ export default function WarrantyTokenView({
 }: {
   token: string
   initialStatus: WarrantyStatus
-  /** Logo del taller, ya resuelto contra el CRM. */
+  /** Logo del taller, servido por este sitio; `null` si no cargó. */
   logoUrl: string | null
 }) {
   const [status, setStatus] = useState(initialStatus)

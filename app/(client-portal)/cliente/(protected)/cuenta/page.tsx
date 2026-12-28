@@ -8,8 +8,9 @@ import RegisterPaymentDialog from '@/components/client-portal/RegisterPaymentDia
 import { Button } from '@/components/ui/button'
 import { Wallet } from 'lucide-react'
 import PageHeader from '@/components/client-portal/PageHeader'
+import { cn } from '@/lib/utils'
 
-export const metadata: Metadata = { title: 'Cuenta corriente' }
+export const metadata: Metadata = { title: 'Saldo y pagos' }
 
 export default async function CuentaPage() {
   const session = await getClientSession()
@@ -20,15 +21,16 @@ export default async function CuentaPage() {
     loadPortalData(() => getPaymentDeclarations(session.contactId)),
   ])
   return (
-    // pb en celular: deja lugar para la barra fija de abajo, que si no tapa el
-    // último renglón de la tabla de pagos declarados.
-    <div className="flex flex-col gap-8 pb-24 md:pb-0">
+    // pb en celular: con el botón de pago fijo, deja lugar para que no tape el
+    // último renglón de la tabla de pagos declarados. La barra de navegación ya
+    // la contempla el layout.
+    <div className={cn('flex flex-col gap-8', account.pendingSales.length > 0 && 'pb-20 md:pb-0')}>
       <PageHeader
-        title="Cuenta corriente"
+        title="Saldo y pagos"
         description="Tus compras, tus pagos y el saldo, movimiento por movimiento."
         action={
           account.pendingSales.length > 0 ? (
-            <RegisterPaymentDialog pendingSales={account.pendingSales} />
+            <RegisterPaymentDialog pendingSales={account.pendingSales} abreDesdeUrl />
           ) : undefined
         }
       />
@@ -37,9 +39,10 @@ export default async function CuentaPage() {
       {/* En celular el botón de la cabecera se va de pantalla apenas empezás a
           scrollear, y esta pantalla es larga: cuotas, movimientos y pagos
           declarados. La acción queda al alcance del pulgar todo el tiempo.
-          Solo acá y solo cuando hay algo para pagar — no es navegación. */}
+          Solo acá y solo cuando hay algo para pagar. Va apoyado sobre la barra
+          de navegación, no encima de ella. */}
       {account.pendingSales.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <div className="fixed inset-x-0 bottom-(--barra-alto) z-40 border-t border-border bg-card px-4 py-3 md:hidden">
           <RegisterPaymentDialog
             pendingSales={account.pendingSales}
             trigger={

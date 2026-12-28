@@ -1,7 +1,18 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { listaAngosta } from '@/components/client-portal/ListaAdaptable'
 import EmptyState from '@/components/client-portal/EmptyState'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { Payment } from '@/lib/client-portal/api'
+
+const { Lista, Encabezado, Columna, Cuerpo, Fila, Celda, Etiqueta } = listaAngosta
+
+/** Los códigos que manda el CRM. Uno que no esté acá se muestra tal cual. */
+const METODO: Record<string, string> = {
+  CASH: 'Efectivo',
+  TRANSFER: 'Transferencia',
+  CARD: 'Tarjeta',
+  CHECK: 'Cheque',
+  OTHER: 'Otro',
+}
 
 export default function PaymentsTable({ payments }: { payments: Payment[] }) {
   if (payments.length === 0) {
@@ -9,25 +20,26 @@ export default function PaymentsTable({ payments }: { payments: Payment[] }) {
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Venta</TableHead>
-          <TableHead>Fecha</TableHead>
-          <TableHead>Método</TableHead>
-          <TableHead>Monto</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <Lista>
+      <Encabezado>
+        <Columna>Venta</Columna>
+        <Columna>Fecha</Columna>
+        <Columna>Método</Columna>
+        <Columna>Monto</Columna>
+      </Encabezado>
+      <Cuerpo>
         {payments.map((p) => (
-          <TableRow key={p.id}>
-            <TableCell className="font-medium">{p.saleNumber}</TableCell>
-            <TableCell>{formatDate(p.date)}</TableCell>
-            <TableCell>{p.method}</TableCell>
-            <TableCell>{formatCurrency(p.amount)}</TableCell>
-          </TableRow>
+          <Fila key={p.id}>
+            <Celda zona="detalle" className="font-medium">
+              <Etiqueta>Compra</Etiqueta>
+              {p.saleNumber}
+            </Celda>
+            <Celda zona="detalle">{formatDate(p.date)}</Celda>
+            <Celda zona="titulo">{METODO[p.method] ?? p.method}</Celda>
+            <Celda zona="destacado">{formatCurrency(p.amount)}</Celda>
+          </Fila>
         ))}
-      </TableBody>
-    </Table>
+      </Cuerpo>
+    </Lista>
   )
 }

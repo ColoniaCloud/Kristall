@@ -8,7 +8,16 @@ import { getAgenda } from '@/lib/client-portal/workshop'
 import { Button } from '@/components/ui/button'
 import PageHeader from '@/components/client-portal/PageHeader'
 import WorkOrderStatusBadge from '@/components/client-portal/taller/WorkOrderStatusBadge'
-import { formatHora, describirAsset, toDateInput } from '@/lib/client-portal/taller-format'
+import {
+  formatHora,
+  formatDiaAgenda,
+  describirAsset,
+  leerFecha,
+  lunesDeLaSemana,
+  rangoDeDias,
+  sumarDias,
+  toDateInput,
+} from '@/lib/client-portal/taller-format'
 
 export const metadata: Metadata = { title: 'Agenda' }
 
@@ -30,32 +39,15 @@ export default async function AgendaPage({
   if (!session) redirect('/cliente/ingresar')
 
   const { semana } = await searchParams
-  const base = semana && !Number.isNaN(new Date(semana).getTime()) ? new Date(semana) : new Date()
-
-  // Lunes de la semana que se está mirando. getDay() da 0 para domingo.
-  const lunes = new Date(base)
-  lunes.setHours(0, 0, 0, 0)
-  lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7))
-  const domingo = new Date(lunes)
-  domingo.setDate(domingo.getDate() + 6)
-  domingo.setHours(23, 59, 59, 999)
-
-  const turnos = await loadPortalData(() =>
-    getAgenda(session.contactId, lunes.toISOString(), domingo.toISOString())
-  )
-
-  const dias = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(lunes)
-    d.setDate(d.getDate() + i)
-    return d
-  })
-
-  const anterior = new Date(lunes)
-  anterior.setDate(anterior.getDate() - 7)
-  const siguiente = new Date(lunes)
-  siguiente.setDate(siguiente.getDate() + 7)
-
   const hoyISO = toDateInput(new Date())
+  const lunes = lunesDeLaSemana(leerFecha(semana) ?? hoyISO)
+  const { desde, hasta } = rangoDeDias(lunes, sumarDias(lunes, 6))
+
+  const turnos = await loadPortalData(() => getAgenda(session.contactId, desde, hasta))
+
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i))
+  const anterior = sumarDias(lunes, -7)
+  const siguiente = sumarDias(lunes, 7)
 
   return (
     <div className="flex flex-col gap-6">
@@ -64,7 +56,7 @@ export default async function AgendaPage({
         action={
           <div className="flex items-center gap-2">
             <Button asChild variant="outline" size="icon" aria-label="Semana anterior">
-              <Link href={`/cliente/taller/agenda?semana=${toDateInput(anterior)}`}>
+              <Link href={`/cliente/taller/agenda?semana=${anterior}`}>
                 <ChevronLeft className="size-4" />
               </Link>
             </Button>
@@ -72,7 +64,7 @@ export default async function AgendaPage({
               <Link href="/cliente/taller/agenda">Hoy</Link>
             </Button>
             <Button asChild variant="outline" size="icon" aria-label="Semana siguiente">
-              <Link href={`/cliente/taller/agenda?semana=${toDateInput(siguiente)}`}>
+              <Link href={`/cliente/taller/agenda?semana=${siguiente}`}>
                 <ChevronRight className="size-4" />
               </Link>
             </Button>
@@ -81,8 +73,7 @@ export default async function AgendaPage({
       />
 
       <div className="flex flex-col gap-3">
-        {dias.map((dia) => {
-          const clave = toDateInput(dia)
+        {dias.map((clave) => {
           const delDia = turnos.filter((t) => toDateInput(new Date(t.scheduledAt)) === clave)
           const esHoy = clave === hoyISO
           return (
@@ -96,7 +87,7 @@ export default async function AgendaPage({
             >
               <header className="flex items-baseline justify-between border-b border-border px-4 py-2">
                 <h2 className="font-medium capitalize">
-                  {new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'short' }).format(dia)}
+                  {formatDiaAgenda(clave)}
                 </h2>
                 {esHoy && <span className="text-xs font-medium text-primary">Hoy</span>}
               </header>
@@ -118,6 +109,7 @@ export default async function AgendaPage({
                           <span className="block truncate text-sm text-muted-foreground">
                             {describirAsset(t.asset)}
                           </span>
+                          <WorkOrderStatusBadge status={t.status} className="mt-1 flex w-fit sm:hidden" />
                         </span>
                         <WorkOrderStatusBadge status={t.status} className="hidden shrink-0 sm:inline-flex" />
                       </Link>

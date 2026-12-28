@@ -1,9 +1,11 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { listaAncha } from '@/components/client-portal/ListaAdaptable'
 import EmptyState from '@/components/client-portal/EmptyState'
 import StatusBadge from '@/components/common/StatusBadge'
 import { formatDate } from '@/lib/format'
 import type { Claim } from '@/lib/client-portal/api'
 import { CLAIM_ISSUE_LABELS } from '@/lib/reclamos'
+
+const { Lista, Encabezado, Columna, Cuerpo, Fila, Celda } = listaAncha
 
 export default function ClaimsTable({ claims }: { claims: Claim[] }) {
   if (claims.length === 0) {
@@ -11,37 +13,42 @@ export default function ClaimsTable({ claims }: { claims: Claim[] }) {
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Instalación</TableHead>
-          <TableHead>Problema</TableHead>
-          <TableHead>Descripción</TableHead>
-          <TableHead>Fecha</TableHead>
-          <TableHead>Estado</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <Lista>
+      <Encabezado>
+        <Columna>Instalación</Columna>
+        <Columna>Problema</Columna>
+        <Columna>Descripción</Columna>
+        <Columna>Fecha</Columna>
+        <Columna>Estado</Columna>
+      </Encabezado>
+      <Cuerpo>
         {claims.map((c) => (
-          <TableRow key={c.id}>
-            <TableCell className="font-medium">{c.installation.installationCode}</TableCell>
-            <TableCell>
+          <Fila key={c.id}>
+            <Celda zona="detalle" className="font-medium">{c.installation.installationCode}</Celda>
+            <Celda zona="titulo">
               {/* Null en los reclamos anteriores a octubre 2026, que eran solo texto. */}
-              {c.issueType ? CLAIM_ISSUE_LABELS[c.issueType] : <span className="text-muted-foreground">—</span>}
+              {c.issueType ? (
+                CLAIM_ISSUE_LABELS[c.issueType]
+              ) : (
+                <>
+                  <span className="@4xl:hidden">Reclamo</span>
+                  <span className="text-muted-foreground @max-4xl:hidden">—</span>
+                </>
+              )}
               {c.affectedPanes && (
-                <span className="block text-xs text-muted-foreground">
+                <span className="block text-xs font-normal text-muted-foreground">
                   {c.affectedPanes} {c.affectedPanes === 1 ? 'paño' : 'paños'}
                 </span>
               )}
-            </TableCell>
-            <TableCell className="max-w-xs truncate whitespace-normal">{c.description}</TableCell>
-            <TableCell>{formatDate(c.createdAt)}</TableCell>
-            <TableCell>
+            </Celda>
+            <Celda zona="detalle" className="@4xl:max-w-xs @4xl:whitespace-normal">{c.description}</Celda>
+            <Celda zona="detalle">{formatDate(c.createdAt)}</Celda>
+            <Celda zona="destacado">
               <StatusBadge status={c.status} />
-            </TableCell>
-          </TableRow>
+            </Celda>
+          </Fila>
         ))}
-      </TableBody>
-    </Table>
+      </Cuerpo>
+    </Lista>
   )
 }

@@ -1,149 +1,123 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { AlertTriangle, CalendarClock, Wallet } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { getClientSession, levelOf } from '@/lib/client-portal/session'
 import { getContact, getAccount, getNotifications } from '@/lib/client-portal/api'
-import { getWorkshopSummary } from '@/lib/client-portal/workshop'
+import { getWorkshopSummary, getAgenda, getWorkshopSettings } from '@/lib/client-portal/workshop'
 import { loadPortalData } from '@/lib/client-portal/guard'
 import { listAds } from '@/lib/client-portal/ads'
-import StatCards from '@/components/client-portal/StatCards'
-import PurchasesTable from '@/components/client-portal/PurchasesTable'
-import RegisterPaymentDialog from '@/components/client-portal/RegisterPaymentDialog'
-import PageHeader from '@/components/client-portal/PageHeader'
+import { contarPedidos } from '@/lib/client-portal/pedidos'
+import { rangoDelDia } from '@/lib/client-portal/taller-format'
 import AdRotator from '@/components/client-portal/AdRotator'
-import { formatCurrency, formatDate } from '@/lib/format'
+import BotonesTareas from '@/components/client-portal/BotonesTareas'
+import CuentaResumen from '@/components/client-portal/CuentaResumen'
+import PageHeader from '@/components/client-portal/PageHeader'
+import UltimaCompra from '@/components/client-portal/UltimaCompra'
+import HoyEnElTaller from '@/components/client-portal/taller/HoyEnElTaller'
+import TarjetaTuPagina from '@/components/client-portal/taller/TarjetaTuPagina'
 
-export const metadata: Metadata = { title: 'Dashboard' }
+export const metadata: Metadata = { title: 'Inicio' }
 
 export default async function DashboardPage() {
   const session = await getClientSession()
   if (!session) redirect('/cliente/ingresar')
 
   const level = levelOf(session)
+  // Solo INSTALLER tiene taller: a los demás el CRM les contestaría 403.
+  const instalador = level === 'INSTALLER'
+  const { desde, hasta } = rangoDelDia()
 
-  const [contact, account, summary, notificaciones, adsDesktop, adsMobile] = await Promise.all([
-    loadPortalData(() => getContact(session.contactId)),
-    loadPortalData(() => getAccount(session.contactId)),
-    // Solo INSTALLER tiene taller: a un BASIC el CRM le contestaría 403.
-    level === 'INSTALLER' ? opcional(() => getWorkshopSummary(session.contactId)) : null,
-    opcional(() => getNotifications(session.contactId)),
-    listAds('desktop/dashboard'),
-    listAds('mobile/dashboard'),
-  ])
+  // Sin await: el globito llega cuando llega.
+  const pedidos = instalador ? contarPedidos(session.contactId) : null
 
-  const { overdueAmount, nextDueDate } = account.summary
+  const [contact, account, summary, turnos, settings, notificaciones, adsDesktop, adsMobile] =
+    await Promise.all([
+      loadPortalData(() => getContact(session.contactId)),
+      loadPortalData(() => getAccount(session.contactId)),
+      instalador ? opcional(() => getWorkshopSummary(session.contactId)) : null,
+      instalador ? opcional(() => getAgenda(session.contactId, desde, hasta)) : null,
+      instalador ? opcional(() => getWorkshopSettings(session.contactId)) : null,
+      opcional(() => getNotifications(session.contactId)),
+      listAds('desktop/dashboard'),
+      listAds('mobile/dashboard'),
+    ])
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_1fr]">
-      <div className="flex min-w-0 flex-col gap-6">
-        {/* `company` es null para los clientes sin razón social — PageHeader
-            omite el renglón en vez de dejarlo vacío debajo del saludo. */}
+    // El orden del DOM es el de lectura en celular. En escritorio el instalador
+    // tiene taller a la izquierda y cuenta a la derecha; la columna del taller
+    // abarca las dos filas de la derecha y la segunda (1fr) absorbe lo que
+    // sobre, así ninguna columna le abre huecos a la otra.
+    <div
+      className={cn(
+        'grid grid-cols-1 gap-3 lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-6',
+        instalador ? 'lg:grid-cols-[3fr_2fr]' : 'lg:grid-cols-2'
+      )}
+    >
+      {/* `company` es null para los clientes sin razón social: PageHeader omite
+          el renglón. */}
+      <div className="min-w-0 lg:col-span-full lg:row-start-1">
         <PageHeader
           title={`Hola, ${contact.firstName}`}
           description={contact.company}
           action={
-            account.pendingSales.length > 0 ? (
-              <RegisterPaymentDialog pendingSales={account.pendingSales} />
+            instalador ? (
+              <Button asChild className="hidden h-12 px-5 text-base font-semibold lg:inline-flex">
+                <Link href="/cliente/taller/ordenes/nueva">
+                  <Plus className="size-5" />
+                  Nueva orden
+                </Link>
+              </Button>
             ) : undefined
           }
         />
-
-        {/* Lo primero que tiene que ver es si hay algo vencido.
-
-            El aviso lleva la acción adentro, y no solo un link al detalle: el
-            momento en que alguien piensa «tengo que pagar esto» es cuando lee
-            cuánto debe, no cuando llega a la cabecera de otra pantalla. El
-            botón de arriba sigue estando; este es la misma puerta abierta
-            donde aparece la necesidad. */}
-        {overdueAmount > 0 ? (
-          <div className="flex flex-wrap items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4">
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">Tenés {formatCurrency(overdueAmount)} en cuotas vencidas</p>
-              <Link
-                href="/cliente/cuenta"
-                className="text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
-              >
-                Mirá el detalle en tu cuenta corriente
-              </Link>
-            </div>
-            {account.pendingSales.length > 0 && (
-              <RegisterPaymentDialog
-                pendingSales={account.pendingSales}
-                trigger={
-                  <Button size="sm" className="shrink-0">
-                    <Wallet className="size-4" />
-                    Registrar un pago
-                  </Button>
-                }
-              />
-            )}
-          </div>
-        ) : (
-          nextDueDate && (
-            /* Amarillo, un escalón por debajo del rojo de "vencido": esto es un
-               aviso de algo que viene, no un problema que ya pasó. El fondo va
-               semitransparente para que el color se lea sobre el panel oscuro
-               sin convertirse en un bloque macizo. */
-            <div className="flex flex-wrap items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 p-4">
-              <CalendarClock className="mt-0.5 size-5 shrink-0 text-warning" />
-              <div className="min-w-0 flex-1">
-                <p className="font-medium text-warning">
-                  Tu próxima cuota vence el {formatDate(nextDueDate)}
-                </p>
-                <Link
-                  href="/cliente/cuenta"
-                  className="text-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
-                >
-                  Mirá el detalle en tu cuenta corriente
-                </Link>
-              </div>
-              {account.pendingSales.length > 0 && (
-                <RegisterPaymentDialog
-                  pendingSales={account.pendingSales}
-                  trigger={
-                    <Button size="sm" className="shrink-0">
-                      <Wallet className="size-4" />
-                      Registrar un pago
-                    </Button>
-                  }
-                />
-              )}
-            </div>
-          )
-        )}
-
-        <StatCards
-          contact={contact}
-          turnosHoy={summary ? summary.hoy.turnos : null}
-          notificacionesSinLeer={
-            notificaciones ? notificaciones.filter((n) => !n.read).length : null
-          }
-        />
-
-        <div>
-          <h2 className="mb-3 font-heading text-lg font-semibold">Compras recientes</h2>
-          <PurchasesTable purchases={contact.purchases.slice(0, 5)} />
-        </div>
       </div>
 
-      {/* Publicidad interna. Dos tandas distintas porque son dos piezas de
-          diseño distintas: un rascacielos para la columna de escritorio y un
-          bloque ancho para el pie del celular. Cada una se muestra en su ancho
-          y nada más — nunca las dos a la vez. */}
-      {adsDesktop.length > 0 && (
-        <aside className="hidden lg:block">
-          <div className="sticky top-8">
-            <AdRotator
-              ads={adsDesktop}
-              sizes="(min-width: 1024px) 25vw, 100vw"
-              className="max-h-[calc(100vh-7rem)]"
-            />
-          </div>
-        </aside>
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-2 lg:row-start-3 lg:mt-3',
+          instalador ? 'lg:col-start-2' : 'lg:col-start-1'
+        )}
+      >
+        <h2 className="hidden font-heading text-xl font-semibold lg:block">Tu cuenta con Kristall</h2>
+        <CuentaResumen summary={account.summary} pendingSales={account.pendingSales} />
+      </div>
+
+      <div className="min-w-0 lg:col-span-full lg:row-start-2">
+        <BotonesTareas
+          level={level}
+          pedidos={pedidos}
+          enTaller={summary ? summary.hoy.enProceso : null}
+          sinLeer={notificaciones ? notificaciones.filter((n) => !n.read).length : null}
+        />
+      </div>
+
+      {instalador && (
+        // En celular la card va antes que la agenda; en escritorio, después.
+        <div className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-3 lg:mt-3 lg:flex-col-reverse lg:justify-end lg:gap-5">
+          {settings && <TarjetaTuPagina settings={settings} demo={Boolean(session.demo)} />}
+          <HoyEnElTaller turnos={turnos} summary={summary} />
+        </div>
       )}
+
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-4 lg:col-start-2',
+          instalador ? 'lg:row-start-4' : 'lg:row-start-3 lg:mt-3'
+        )}
+      >
+        <UltimaCompra purchases={contact.purchases} />
+
+        {/* Publicidad interna: siempre al final, nunca al lado de las tareas.
+            Dos tandas porque son dos piezas de diseño distintas. */}
+        {adsDesktop.length > 0 && (
+          <aside className="mx-auto hidden w-full max-w-xs lg:block">
+            <AdRotator ads={adsDesktop} sizes="320px" />
+          </aside>
+        )}
+      </div>
 
       {adsMobile.length > 0 && (
         <aside className="lg:hidden">
@@ -155,14 +129,14 @@ export default async function DashboardPage() {
 }
 
 /**
- * Para los datos de adorno del dashboard: si el CRM no contesta, el card no se
+ * Para los datos de adorno del Inicio: si el CRM no contesta, ese bloque no se
  * dibuja y la pantalla sigue en pie.
  *
  * No pasa por `loadPortalData` a propósito. Aquel cierra la sesión ante un 403,
- * y un 403 del resumen del taller —un instalador al que todavía no le crearon
- * el taller, por ejemplo— no es motivo para echar a nadie del panel. El 403 que
- * sí importa, el de acceso revocado, lo levantan getContact y getAccount, que
- * siguen envueltos.
+ * y un 403 del taller —un instalador al que todavía no le crearon el taller,
+ * por ejemplo— no es motivo para echar a nadie del panel. El 403 que sí importa,
+ * el de acceso revocado, lo levantan getContact y getAccount, que siguen
+ * envueltos.
  */
 async function opcional<T>(load: () => Promise<T>): Promise<T | null> {
   try {

@@ -8,6 +8,11 @@ import type { Currency, Money, WorkshopAsset } from '@/lib/client-portal/worksho
  * un error que nadie nota hasta que alguien cobra de menos.
  */
 
+// El servidor de producción corre en UTC: fechas y horas se piden en la zona del
+// taller, no en la de la máquina. Argentina no tiene horario de verano.
+const ZONA_AR = 'America/Argentina/Buenos_Aires'
+const OFFSET_AR = '-03:00'
+
 /** Los `Decimal` de Prisma llegan como string. Nunca asumir que ya es número. */
 export function toNumber(v: Money | number | undefined): number | null {
   if (v === null || v === undefined || v === '') return null
@@ -33,6 +38,7 @@ export function formatDateTime(iso: string | null): string {
   // hour12: false a propósito. Un taller escribe "16:00", no "04:00 p. m.", y
   // el am/pm además ocupa el doble de ancho en una fila apretada de teléfono.
   return new Intl.DateTimeFormat('es-AR', {
+    timeZone: ZONA_AR,
     day: '2-digit',
     month: '2-digit',
     year: '2-digit',
@@ -52,6 +58,7 @@ export function formatDateTime(iso: string | null): string {
 export function formatFecha(iso: string | null): string {
   if (!iso) return '—'
   return new Intl.DateTimeFormat('es-AR', {
+    timeZone: ZONA_AR,
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -61,25 +68,86 @@ export function formatFecha(iso: string | null): string {
 export function formatHora(iso: string | null): string {
   if (!iso) return '—'
   return new Intl.DateTimeFormat('es-AR', {
+    timeZone: ZONA_AR,
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).format(new Date(iso))
 }
 
-/** `2026-09-03T14:00` — el formato que pide un `<input type="datetime-local">`. */
+/** `2026-09-03T14:00` en hora argentina, para un `<input type="datetime-local">`. */
 export function toDatetimeLocal(iso: string | null): string {
   if (!iso) return ''
   const d = new Date(iso)
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+  const hora = new Intl.DateTimeFormat('en-GB', {
+    timeZone: ZONA_AR,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(d)
+  return `${toDateInput(d)}T${hora}`
 }
 
-/** `YYYY-MM-DD` en hora local. `toISOString()` no sirve: convierte a UTC y a la
- *  madrugada te cambia el día. */
+/** La inversa: lo que se tipeó es hora argentina, esté donde esté el navegador. */
+export function fromDatetimeLocal(valor: string): string {
+  return new Date(`${valor}${OFFSET_AR}`).toISOString()
+}
+
+// ─── Días de calendario ──────────────────────────────────────────────────────
+// Un día es un `YYYY-MM-DD`; las cuentas van en UTC para que no lo corra la
+// zona de la máquina.
+
+/** El día argentino de un instante. */
 export function toDateInput(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: ZONA_AR,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d)
+}
+
+const enUtc = (fecha: string) => new Date(`${fecha}T00:00:00.000Z`)
+
+/** `null` si no es un día que exista (2026-02-31). */
+export function leerFecha(valor: unknown): string | null {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return null
+  const d = enUtc(valor)
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(valor) ? valor : null
+}
+
+export function sumarDias(fecha: string, dias: number): string {
+  const d = enUtc(fecha)
+  d.setUTCDate(d.getUTCDate() + dias)
+  return d.toISOString().slice(0, 10)
+}
+
+export function lunesDeLaSemana(fecha: string): string {
+  return sumarDias(fecha, -((enUtc(fecha).getUTCDay() + 6) % 7))
+}
+
+/** Desde las 00:00 del primer día hasta las 23:59 del último, en ISO. */
+export function rangoDeDias(primero: string, ultimo: string): { desde: string; hasta: string } {
+  return {
+    desde: new Date(`${primero}T00:00:00.000${OFFSET_AR}`).toISOString(),
+    hasta: new Date(`${ultimo}T23:59:59.999${OFFSET_AR}`).toISOString(),
+  }
+}
+
+/** El día de hoy en Argentina, para pedírselo al CRM. */
+export function rangoDelDia(ahora: Date = new Date()): { desde: string; hasta: string } {
+  const hoy = toDateInput(ahora)
+  return rangoDeDias(hoy, hoy)
+}
+
+/** «lunes, 28 de dic» para el encabezado de la agenda. */
+export function formatDiaAgenda(fecha: string): string {
+  return new Intl.DateTimeFormat('es-AR', {
+    timeZone: 'UTC',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+  }).format(enUtc(fecha))
 }
 
 const TIPO_LABEL: Record<WorkshopAsset['type'], string> = {

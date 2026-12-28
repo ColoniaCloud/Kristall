@@ -1,8 +1,10 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { listaAngosta } from '@/components/client-portal/ListaAdaptable'
 import EmptyState from '@/components/client-portal/EmptyState'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency } from '@/lib/format'
 import type { PrecioDeProducto } from '@/lib/client-portal/api'
+
+const { Lista, Encabezado, Columna, Cuerpo, Fila, Celda, Etiqueta } = listaAngosta
 
 /**
  * La lista de precios del revendedor.
@@ -21,37 +23,36 @@ export default function PreciosTable({ items }: { items: PrecioDeProducto[] }) {
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Producto</TableHead>
-          <TableHead className="text-right">Precio de lista</TableHead>
-          <TableHead className="text-right">Tu precio</TableHead>
-          <TableHead>Descuento</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <Lista>
+      <Encabezado>
+        <Columna>Producto</Columna>
+        <Columna className="text-right">Precio de lista</Columna>
+        <Columna className="text-right">Tu precio</Columna>
+        <Columna>Descuento</Columna>
+      </Encabezado>
+      <Cuerpo>
         {items.map((p) => {
           const tiene = p.descuento > 0
           return (
-            <TableRow key={p.id}>
-              <TableCell>
+            <Fila key={p.id}>
+              <Celda zona="titulo" className="@2xl:whitespace-normal">
                 <span className="font-medium">{p.name}</span>
                 {p.sku && (
-                  <span className="block font-mono text-xs text-muted-foreground">{p.sku}</span>
+                  <span className="block font-mono text-xs font-normal text-muted-foreground">{p.sku}</span>
                 )}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
+              </Celda>
+              <Celda zona={tiene ? 'detalle' : 'vacia'} className="tabular-nums @2xl:text-right">
                 {/* Tachado solo cuando hay descuento: tachar un precio que es el
                     que se paga sugiere una rebaja que no existe. */}
                 <span className={tiene ? 'text-muted-foreground line-through' : ''}>
+                  <Etiqueta>Lista</Etiqueta>
                   {formatCurrency(p.precioLista)}
                 </span>
-              </TableCell>
-              <TableCell className="text-right font-semibold tabular-nums">
+              </Celda>
+              <Celda zona="destacado" className="font-semibold tabular-nums @2xl:text-right">
                 {formatCurrency(p.precioConDescuento)}
-              </TableCell>
-              <TableCell>
+              </Celda>
+              <Celda zona="detalle">
                 {tiene && p.etiqueta ? (
                   <Badge variant="outline">
                     {p.etiqueta.type === 'FIXED'
@@ -61,13 +62,13 @@ export default function PreciosTable({ items }: { items: PrecioDeProducto[] }) {
                 ) : tiene ? (
                   <Badge variant="outline">Promoción</Badge>
                 ) : (
-                  <span className="text-sm text-muted-foreground">Sin descuento</span>
+                  <span className="text-sm text-muted-foreground @max-2xl:text-xs">Sin descuento</span>
                 )}
-              </TableCell>
-            </TableRow>
+              </Celda>
+            </Fila>
           )
         })}
-      </TableBody>
-    </Table>
+      </Cuerpo>
+    </Lista>
   )
 }

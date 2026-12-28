@@ -1,5 +1,6 @@
 import {
   Tags,
+  Globe,
   LayoutDashboard,
   ShoppingBag,
   Wallet,
@@ -13,68 +14,117 @@ import {
   Users,
   Inbox,
   Settings,
+  type LucideIcon,
 } from 'lucide-react'
 import type { AccessLevel } from '@/lib/client-portal/session'
 
 /**
- * Ítems del menú del portal, con **qué niveles** ven cada uno.
+ * La única fuente del menú del portal: el menú lateral, la barra del celular y
+ * sus hojas «Más» y «+» salen de acá.
  *
- * ─── Por qué una lista y no un nivel mínimo ────────────────────────────────
+ * ─── Por qué cada ítem lista sus niveles ───────────────────────────────────
  *
  * Porque los niveles no son una escalera. `RESELLER` no está por encima ni por
- * debajo de `INSTALLER`: comparte Compras y Cuenta corriente con BASIC, comparte
- * Stock con INSTALLER, y no comparte Mi Taller. Con un "nivel mínimo" eso no se
+ * debajo de `INSTALLER`: comparte Compras y Saldo y pagos con BASIC, comparte
+ * Mis rollos con INSTALLER, y no tiene taller. Con un "nivel mínimo" eso no se
  * puede expresar, y el intento de forzarlo termina dándole el taller a un
- * revendedor o quitándole el stock.
+ * revendedor o quitándole los rollos.
  *
  * Esconder un ítem NO es la barrera de seguridad: el CRM revalida el nivel en
  * cada endpoint y responde 403. Esto es solo para no mostrarle al Cliente
  * secciones que no le sirven.
  */
 const TODOS = ['BASIC', 'INSTALLER', 'RESELLER'] as const satisfies readonly AccessLevel[]
-export const CLIENT_NAV_ITEMS = [
-  { href: '/cliente/dashboard', label: 'Dashboard', icon: LayoutDashboard, niveles: TODOS },
-  // Mi Taller va segundo, pegado al Dashboard: es donde el instalador pasa el
-  // dia. Compras y Cuenta corriente son consultas, no trabajo diario.
-  { href: '/cliente/taller', label: 'Mi Taller', icon: Wrench, niveles: ['INSTALLER'] },
-  // Mis precios ocupa para el revendedor el lugar que Mi Taller ocupa para el
-  // instalador: es lo que viene a mirar.
-  { href: '/cliente/precios', label: 'Mis precios', icon: Tags, niveles: ['RESELLER'] },
-  { href: '/cliente/compras', label: 'Compras', icon: ShoppingBag, niveles: TODOS },
-  { href: '/cliente/cuenta', label: 'Cuenta corriente', icon: Wallet, niveles: TODOS },
-  { href: '/cliente/stock', label: 'Stock', icon: PackageSearch, niveles: ['INSTALLER', 'RESELLER'] },
-  { href: '/cliente/instalaciones', label: 'Instalaciones', icon: ShieldCheck, niveles: ['INSTALLER'] },
-  { href: '/cliente/reclamos', label: 'Reclamos', icon: MessageSquareWarning, niveles: ['INSTALLER'] },
-  { href: '/cliente/notificaciones', label: 'Notificaciones', icon: Bell, niveles: TODOS },
-] as const satisfies readonly {
+const INSTALADOR = ['INSTALLER'] as const satisfies readonly AccessLevel[]
+
+const GRUPOS = [null, 'Taller', 'Garantías', 'Mi cuenta'] as const
+
+export interface NavItem {
   href: string
   label: string
-  icon: typeof LayoutDashboard
+  icon: LucideIcon
   niveles: readonly AccessLevel[]
-}[]
+  /** `null` es lo que va suelto, arriba de los grupos. */
+  grupo: (typeof GRUPOS)[number]
+  /** El `data-tour` del recorrido guiado (ver recorrido.ts). */
+  ancla?: string
+}
 
-export type ClientNavItem = (typeof CLIENT_NAV_ITEMS)[number]
+// El orden del array es el orden en pantalla dentro de cada grupo.
+export const NAV_ITEMS: readonly NavItem[] = [
+  { href: '/cliente/dashboard', label: 'Inicio', icon: LayoutDashboard, niveles: TODOS, grupo: null },
 
-/** Ítems visibles para un nivel dado: los que lo declaran, sin jerarquía. */
-export function navItemsFor(level: AccessLevel): readonly ClientNavItem[] {
-  return CLIENT_NAV_ITEMS.filter((i) => (i.niveles as readonly AccessLevel[]).includes(level))
+  { href: '/cliente/taller', label: 'Resumen del taller', icon: Wrench, niveles: INSTALADOR, grupo: 'Taller' },
+  { href: '/cliente/taller/agenda', label: 'Agenda', icon: CalendarDays, niveles: INSTALADOR, grupo: 'Taller' },
+  { href: '/cliente/taller/ordenes', label: 'Órdenes', icon: ClipboardList, niveles: INSTALADOR, grupo: 'Taller' },
+  { href: '/cliente/taller/turnos', label: 'Pedidos de turno', icon: Inbox, niveles: INSTALADOR, grupo: 'Taller', ancla: 'nav-turnos' },
+  { href: '/cliente/taller/clientes', label: 'Clientes', icon: Users, niveles: INSTALADOR, grupo: 'Taller' },
+  // Atajo a una pestaña de Configuración. Con `?` en el href nunca coincide con
+  // el pathname, así que el que queda marcado es «Configuración».
+  { href: '/cliente/taller/configuracion?tab=pagina', label: 'Tu página', icon: Globe, niveles: INSTALADOR, grupo: 'Taller' },
+  { href: '/cliente/taller/configuracion', label: 'Configuración', icon: Settings, niveles: INSTALADOR, grupo: 'Taller', ancla: 'nav-configuracion' },
+
+  { href: '/cliente/stock', label: 'Mis rollos', icon: PackageSearch, niveles: ['INSTALLER', 'RESELLER'], grupo: 'Garantías' },
+  { href: '/cliente/instalaciones', label: 'Garantías generadas', icon: ShieldCheck, niveles: INSTALADOR, grupo: 'Garantías' },
+  { href: '/cliente/reclamos', label: 'Reclamos', icon: MessageSquareWarning, niveles: INSTALADOR, grupo: 'Garantías' },
+
+  // Primero en su grupo: es lo que el revendedor viene a mirar.
+  { href: '/cliente/precios', label: 'Mis precios', icon: Tags, niveles: ['RESELLER'], grupo: 'Mi cuenta' },
+  { href: '/cliente/cuenta', label: 'Saldo y pagos', icon: Wallet, niveles: TODOS, grupo: 'Mi cuenta' },
+  { href: '/cliente/compras', label: 'Compras', icon: ShoppingBag, niveles: TODOS, grupo: 'Mi cuenta' },
+  { href: '/cliente/notificaciones', label: 'Notificaciones', icon: Bell, niveles: TODOS, grupo: 'Mi cuenta' },
+]
+
+/** Los ítems de un nivel, agrupados. Un grupo sin ítems visibles no aparece. */
+export function navGroupsFor(level: AccessLevel) {
+  return GRUPOS.map((grupo) => ({
+    grupo,
+    items: NAV_ITEMS.filter((i) => i.grupo === grupo && i.niveles.includes(level)),
+  })).filter((g) => g.items.length > 0)
 }
 
 /**
- * Las pantallas de Mi Taller. Viven acá y no en `taller/layout.tsx` para que
- * sea el mismo array el que dibuja el sidebar secundario en escritorio y la
- * tira de tabs horizontal en celular (`TallerSubNav.tsx`) — una sola fuente,
- * dos contenedores según el ancho.
+ * El ítem que corresponde a una ruta: el de href más largo entre los que son su
+ * prefijo. Así «Resumen del taller» no queda marcado en la agenda, y una orden
+ * nueva sigue marcando «Órdenes».
  */
-export const TALLER_SUB_ITEMS = [
-  { href: '/cliente/taller', label: 'Resumen', icon: LayoutDashboard },
-  { href: '/cliente/taller/agenda', label: 'Agenda', icon: CalendarDays },
-  { href: '/cliente/taller/ordenes', label: 'Órdenes', icon: ClipboardList },
-  { href: '/cliente/taller/clientes', label: 'Clientes', icon: Users },
-  { href: '/cliente/taller/turnos', label: 'Pedidos de turno', icon: Inbox },
-  { href: '/cliente/taller/configuracion', label: 'Configuración', icon: Settings },
-] as const satisfies readonly {
-  href: string
-  label: string
-  icon: typeof LayoutDashboard
-}[]
+export function activeHref(pathname: string): string | undefined {
+  return NAV_ITEMS.filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`)).sort(
+    (a, b) => b.href.length - a.href.length
+  )[0]?.href
+}
+
+/**
+ * La barra del celular (máximo 5). El rótulo es más corto que el del menú
+ * porque tiene que entrar en una línea a 360px.
+ */
+export const BARRAS: Record<AccessLevel, readonly ({ href: string; label: string } | 'crear' | 'mas')[]> = {
+  INSTALLER: [
+    { href: '/cliente/dashboard', label: 'Inicio' },
+    { href: '/cliente/taller/agenda', label: 'Agenda' },
+    'crear',
+    { href: '/cliente/cuenta', label: 'Mi cuenta' },
+    'mas',
+  ],
+  // Sin «Más»: Compras va en la barra porque si no quedaría inalcanzable.
+  RESELLER: [
+    { href: '/cliente/dashboard', label: 'Inicio' },
+    { href: '/cliente/precios', label: 'Precios' },
+    { href: '/cliente/stock', label: 'Mis rollos' },
+    { href: '/cliente/compras', label: 'Compras' },
+    { href: '/cliente/cuenta', label: 'Mi cuenta' },
+  ],
+  BASIC: [
+    { href: '/cliente/dashboard', label: 'Inicio' },
+    { href: '/cliente/compras', label: 'Compras' },
+    { href: '/cliente/cuenta', label: 'Mi cuenta' },
+  ],
+}
+
+/** Lo que abre el botón «+» del instalador. */
+export const ACCIONES_CREAR: readonly { href: string; label: string; detalle: string; icon: LucideIcon }[] = [
+  { href: '/cliente/taller/ordenes/nueva', label: 'Nueva orden', detalle: 'Cargar un trabajo del taller', icon: ClipboardList },
+  { href: '/cliente/instalaciones/nueva', label: 'Generar garantía', detalle: 'Elegís el rollo que usaste', icon: ShieldCheck },
+  { href: '/cliente/cuenta?informar=pago', label: 'Informar un pago', detalle: 'Avisar una transferencia o un depósito', icon: Wallet },
+  { href: '/cliente/reclamos/nuevo', label: 'Hacer un reclamo', detalle: 'Por un problema con un producto', icon: MessageSquareWarning },
+]

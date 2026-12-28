@@ -29,7 +29,7 @@ export default function NotificationsList({ initial }: { initial: Notification[]
   }
 
   return (
-    <ul className="flex flex-col divide-y divide-border rounded-lg border border-border">
+    <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-card">
       {notifications.map((n) => (
         <li key={n.id} className="flex items-start justify-between gap-4 p-4">
           <div>
@@ -47,7 +47,7 @@ export default function NotificationsList({ initial }: { initial: Notification[]
                 Ver detalle
               </Link>
             )}
-            <p className="mt-1 text-xs text-muted-foreground">{new Date(n.createdAt).toLocaleString('es-AR')}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{new Date(n.createdAt).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}</p>
           </div>
           {!n.read && (
             <Button

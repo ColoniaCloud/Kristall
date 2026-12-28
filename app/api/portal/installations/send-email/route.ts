@@ -5,6 +5,7 @@ import { getWorkshopSettings } from '@/lib/client-portal/workshop'
 import { crmErrorResponse } from '@/lib/crm/api'
 import { crmAssetUrl } from '@/lib/warranty/api'
 import { checkRateLimit, clientIp } from '@/lib/rate-limit'
+import { linkDeGarantia } from '@/lib/client-portal/link-garantia'
 import { sendWarrantyActivationEmail } from '@/lib/resend'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -66,12 +67,10 @@ export async function POST(request: NextRequest) {
   const installation = installations.find((i) => i.installationCode === installationCode)
   if (!installation) {
     // Mensaje genérico a propósito, para no facilitar enumeración de códigos.
-    return NextResponse.json({ error: 'No encontramos esa instalación' }, { status: 403 })
+    return NextResponse.json({ error: 'No encontramos esa garantía' }, { status: 403 })
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://kristallfilm.com'
-  // encodeURIComponent además del regex: el token no puede escaparse del path.
-  const activationLink = `${siteUrl}/garantia/${encodeURIComponent(activationToken)}`
+  const activationLink = linkDeGarantia(activationToken)
 
   // El taller firma el mail con el nombre y el logo que cargó en Mi Taller.
   // Sin configuración —o si el CRM no contesta— se firma con la razón social

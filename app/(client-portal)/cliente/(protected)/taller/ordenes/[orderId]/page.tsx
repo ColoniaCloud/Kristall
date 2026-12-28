@@ -193,11 +193,11 @@ export default async function OrdenPage({ params }: { params: Promise<{ orderId:
               </p>
             )}
             {/* Si el trabajo usó más de un rollo, hay más de una garantía. Acá se
-                muestra la principal; las demás salen en Instalaciones. */}
+                muestra la principal; las demás salen en Garantías generadas. */}
             {order.items.filter((i) => i.roll).length > 1 && (
               <p className="text-xs text-muted-foreground">
                 Este trabajo usó más de un rollo, así que tiene una garantía por cada uno. Las
-                demás están en Instalaciones.
+                demás están en Garantías generadas.
               </p>
             )}
           </>
@@ -227,7 +227,7 @@ function Dato({ label, valor, destacar }: { label: string; valor: string; destac
   return (
     <div className="rounded-md bg-muted p-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={destacar ? 'font-semibold tabular-nums text-amber-700' : 'font-semibold tabular-nums'}>
+      <dd className={destacar ? 'font-semibold tabular-nums text-amber-800' : 'font-semibold tabular-nums'}>
         {valor}
       </dd>
     </div>

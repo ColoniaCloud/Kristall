@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import CopyableCode from './CopyableCode'
+import CopiarLinkGarantia from './CopiarLinkGarantia'
+import { linkDeGarantia } from '@/lib/client-portal/link-garantia'
 import {
   Dialog,
   DialogContent,
@@ -88,37 +90,44 @@ export default function SendWarrantyEmailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="crm-theme">
+      <DialogContent className="crm-theme max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Garantía generada</DialogTitle>
           <DialogDescription>
-            Mandásela por mail y le llega el link para activarla, o pasale el código y que la active
-            desde la web.
+            Compartile el link a tu cliente para que la active. También podés pasarle el código o
+            mandársela por mail.
           </DialogDescription>
         </DialogHeader>
 
-        {/* El código va arriba y destacado a proposito: es lo que el instalador
+        <CopiarLinkGarantia
+          url={linkDeGarantia(activationToken)}
+          variant="default"
+          className="h-11 w-full text-base font-semibold"
+        />
+
+        {/* El código va destacado a proposito: es lo que el instalador
             necesita de esta pantalla aunque no mande el mail. Antes vivía entre
             paréntesis dentro de una frase, que es el peor lugar para algo que
             se transcribe a mano. */}
         <CopyableCode value={installationCode} label="Código de garantía" />
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 border-t border-border pt-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="to">Email del cliente</Label>
-            <Input id="to" type="email" {...register('to')} placeholder="cliente@email.com" />
+            <Input id="to" type="email" {...register('to')} placeholder="cliente@email.com" className="h-11" />
             {errors.to && <span className="text-sm text-destructive">{errors.to.message}</span>}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="recipientName">Nombre (opcional)</Label>
-            <Input id="recipientName" {...register('recipientName')} />
+            <Input id="recipientName" className="h-11" {...register('recipientName')} />
           </div>
 
           {status === 'error' && <p className="text-sm text-destructive">{errorMsg}</p>}
 
-          <Button type="submit" disabled={status === 'loading'} className="w-fit">
-            {status === 'loading' ? <Loader2 className="size-4 animate-spin" /> : 'Enviar'}
+          <Button type="submit" variant="outline" disabled={status === 'loading'} className="h-11 w-fit px-4">
+            {status === 'loading' && <Loader2 className="size-4 animate-spin" />}
+            Enviar por mail
           </Button>
         </form>
       </DialogContent>

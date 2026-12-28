@@ -31,7 +31,7 @@ import type { StockRoll, CreatedInstallation } from '@/lib/client-portal/api'
  * de más — que después rompen el reclamo, porque el reclamo matchea por mail.
  *
  * Igual todo es opcional salvo el tipo de vehículo: un taller apurado tiene que
- * poder generar la instalación y seguir. Lo que falte lo completa el cliente.
+ * poder generar la garantía y seguir. Lo que falte lo completa el cliente.
  *
  * **Qué se pide depende de la lámina, no de una pregunta.** El rollo cuelga de
  * un producto que está clasificado como automotriz o arquitectónico desde que
@@ -124,7 +124,7 @@ export default function NewInstallationDialog({
       setErrorMsg('Elegí el tipo de vehículo')
       return
     }
-    // Arquitectura se controla por m²: sin ellos no hay instalación. El CRM lo
+    // Arquitectura se controla por m²: sin ellos no hay garantía. El CRM lo
     // vuelve a controlar contra el saldo real del rollo.
     const valor = Number((data.m2Used ?? '').replace(',', '.'))
     if (esArquitectura && !(valor > 0)) {
@@ -165,10 +165,12 @@ export default function NewInstallationDialog({
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setErrorMsg(body.error ?? 'No pudimos generar la instalación')
+        setErrorMsg(body.error ?? 'No pudimos generar la garantía')
         setStatus('idle')
         return
       }
+      // El diálogo puede volver a abrirse sin desmontarse.
+      setStatus('idle')
       reset()
       setObra(OBRA_EN_BLANCO)
       setUnidad('m2')
@@ -186,7 +188,7 @@ export default function NewInstallationDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="crm-theme max-h-[90vh] gap-5 overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Nueva instalación</DialogTitle>
+          <DialogTitle>Generar garantía</DialogTitle>
           <DialogDescription>
             Rollo {roll.fullRollCode} · {roll.product.name}. Cargá los datos del trabajo — el cliente los
             confirma después al activar la garantía.
@@ -280,7 +282,7 @@ export default function NewInstallationDialog({
                       alt=""
                       width={44}
                       height={30}
-                      className="h-8 w-auto object-contain dark:invert"
+                      className="h-8 w-auto object-contain"
                     />
                     <span className="text-[11px] leading-tight">{v.label}</span>
                   </button>
@@ -344,7 +346,7 @@ export default function NewInstallationDialog({
               disabled={status === 'loading'}
             >
               {status === 'loading' && <Loader2 className="size-4 animate-spin" />}
-              Generar instalación
+              Generar garantía
             </Button>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
               Cancelar

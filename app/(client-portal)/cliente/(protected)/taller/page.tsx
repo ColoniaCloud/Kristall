@@ -6,12 +6,12 @@ import { getClientSession } from '@/lib/client-portal/session'
 import { loadPortalData } from '@/lib/client-portal/guard'
 import { getWorkshopSummary, getAgenda } from '@/lib/client-portal/workshop'
 import { Button } from '@/components/ui/button'
-import WorkOrderStatusBadge from '@/components/client-portal/taller/WorkOrderStatusBadge'
-import { formatHora, formatMoney, describirAsset } from '@/lib/client-portal/taller-format'
+import FilaTurno from '@/components/client-portal/taller/FilaTurno'
+import { formatMoney, rangoDelDia } from '@/lib/client-portal/taller-format'
 import Recorrido from '@/components/client-portal/Recorrido'
 import PageHeader from '@/components/client-portal/PageHeader'
 
-export const metadata: Metadata = { title: 'Mi Taller' }
+export const metadata: Metadata = { title: 'Resumen del taller' }
 
 /**
  * La pantalla que el instalador abre a la mañana: qué hay hoy y qué está en el
@@ -21,15 +21,11 @@ export default async function TallerPage() {
   const session = await getClientSession()
   if (!session) redirect('/cliente/ingresar')
 
-  const hoy = new Date()
-  const desde = new Date(hoy)
-  desde.setHours(0, 0, 0, 0)
-  const hasta = new Date(desde)
-  hasta.setHours(23, 59, 59, 999)
+  const { desde, hasta } = rangoDelDia()
 
   const [summary, agendaHoy] = await Promise.all([
     loadPortalData(() => getWorkshopSummary(session.contactId)),
-    loadPortalData(() => getAgenda(session.contactId, desde.toISOString(), hasta.toISOString())),
+    loadPortalData(() => getAgenda(session.contactId, desde, hasta)),
   ])
 
   const enProceso = agendaHoy.filter((t) => t.status === 'EN_PROCESO')
@@ -39,7 +35,7 @@ export default async function TallerPage() {
     <div className="flex flex-col gap-6">
       <Recorrido pantalla="taller" activo={Boolean(session.demo)} />
       <PageHeader
-        title="Mi Taller"
+        title="Resumen del taller"
         action={
           <Button asChild size="lg">
             <Link href="/cliente/taller/ordenes/nueva">
@@ -50,7 +46,7 @@ export default async function TallerPage() {
         }
       />
 
-      <div data-tour="resumen-mes" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-tour="resumen-mes" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tarjeta titulo="Turnos de hoy" valor={String(summary.hoy.turnos)} icono={CalendarClock} />
         <Tarjeta titulo="En el taller ahora" valor={String(summary.hoy.enProceso)} icono={Wrench} />
         <Tarjeta titulo="Terminadas este mes" valor={String(summary.periodo.terminadas)} icono={ClipboardList} />
@@ -86,12 +82,11 @@ function Tarjeta({
   icono: typeof CalendarClock
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-4">
-      <Icono className="size-5 shrink-0 text-muted-foreground" />
-      <div className="min-w-0">
-        <p className="truncate text-sm text-muted-foreground">{titulo}</p>
-        <p className="text-xl font-semibold tabular-nums">{valor}</p>
-      </div>
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border border-border bg-card p-3 sm:p-4">
+      <Icono aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+      <p className="text-sm leading-snug text-muted-foreground">{titulo}</p>
+      {/* mt-auto: los valores de una fila quedan alineados aunque un título parta. */}
+      <p className="mt-auto text-lg font-semibold tabular-nums sm:text-xl">{valor}</p>
     </div>
   )
 }
@@ -116,41 +111,5 @@ function Seccion({
         </ul>
       )}
     </section>
-  )
-}
-
-function FilaTurno({
-  turno,
-}: {
-  turno: {
-    id: string
-    orderNumber: number
-    status: 'PRESUPUESTADA' | 'AGENDADA' | 'EN_PROCESO' | 'TERMINADA' | 'ENTREGADA' | 'CANCELADA'
-    scheduledAt: string
-    workshopClient: { name: string; phone: string | null }
-    asset: { type: 'VEHICLE' | 'WINDOW' | 'BUILDING' | 'OTHER'; identifier: string | null; brand: string | null; model: string | null } | null
-  }
-}) {
-  return (
-    <li>
-      <Link
-        href={`/cliente/taller/ordenes/${turno.id}`}
-        className="flex items-center gap-4 bg-card p-4 transition-colors hover:bg-muted"
-      >
-        <span className="w-14 shrink-0 text-lg font-semibold tabular-nums">
-          {formatHora(turno.scheduledAt)}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{turno.workshopClient.name}</span>
-          <span className="block truncate text-sm text-muted-foreground">
-            {describirAsset(turno.asset)}
-          </span>
-        </span>
-        <WorkOrderStatusBadge status={turno.status} className="hidden shrink-0 sm:inline-flex" />
-        <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-          #{turno.orderNumber}
-        </span>
-      </Link>
-    </li>
   )
 }

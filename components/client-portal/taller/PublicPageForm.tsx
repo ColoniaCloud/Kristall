@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import CopyableCode from '@/components/client-portal/CopyableCode'
 import type { WorkshopSettings } from '@/lib/client-portal/workshop'
+import { prefijoPaginaPublica } from '@/lib/client-portal/pagina-publica'
 
 /**
  * La página pública del taller: el nombre de usuario y los datos de contacto
@@ -24,8 +25,6 @@ import type { WorkshopSettings } from '@/lib/client-portal/workshop'
  * fiscal no siempre es el local donde se atiende, y una dirección de negocio
  * publicada sin que nadie la haya confirmado es una fuga, no una función.
  */
-
-const BASE_PUBLICA = 'polariz.ar'
 
 type Estado =
   | { tipo: 'inicial' }
@@ -344,10 +343,9 @@ export default function PublicPageForm({
     if (ok) setHeroPreview(null)
   }
 
-  // El mismo prefijo que usa el CRM para sus rutas espejo. Va acá y no solo en
-  // el link de "Verla" porque la dirección también se muestra para copiar, y
-  // una dirección que no se puede pegar en el navegador no sirve de nada.
-  const prefijo = demo ? `${BASE_PUBLICA}/demo` : BASE_PUBLICA
+  // El prefijo va también acá y no solo en el link de "Verla": la dirección se
+  // muestra para copiar, y una que no se puede pegar en el navegador no sirve.
+  const prefijo = prefijoPaginaPublica(demo)
   const urlCompleta = `${prefijo}/${settings.handle ?? handle}`
 
   return (

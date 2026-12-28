@@ -5,8 +5,8 @@
   "start_url": "/cliente/dashboard",
   "scope": "/cliente",
   "display": "standalone",
-  "background_color": "#26262a",
-  "theme_color": "#26262a",
+  "background_color": "#f2f2f0",
+  "theme_color": "#ffffff",
   "lang": "es",
   "icons": [
     {

@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { getClientSession, levelOf } from '@/lib/client-portal/session'
 import { getInstallations } from '@/lib/client-portal/api'
 import { loadPortalData } from '@/lib/client-portal/guard'
 import InstallationsTable from '@/components/client-portal/InstallationsTable'
 import PageHeader from '@/components/client-portal/PageHeader'
 
-export const metadata: Metadata = { title: 'Instalaciones' }
+export const metadata: Metadata = { title: 'Garantías generadas' }
 
 export default async function InstalacionesPage() {
   const session = await getClientSession()
@@ -18,8 +21,16 @@ export default async function InstalacionesPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Instalaciones"
-        description="Las garantías que tus clientes ya activaron, con la fecha en que vence cada una."
+        title="Garantías generadas"
+        description="Las garantías de tus trabajos: cuáles activó tu cliente, cuáles faltan y cuándo vence cada una."
+        action={
+          <Button asChild className="h-11 px-4">
+            <Link href="/cliente/instalaciones/nueva">
+              <Plus className="size-4" />
+              Generar garantía
+            </Link>
+          </Button>
+        }
       />
       <InstallationsTable installations={installations} />
     </div>

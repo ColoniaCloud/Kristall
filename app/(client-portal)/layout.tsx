@@ -12,7 +12,9 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    // 'default' y no translúcida: el panel es claro y el reloj del iPhone
+    // quedaría blanco sobre blanco.
+    statusBarStyle: 'default',
     title: 'Kristall Cliente',
   },
 }

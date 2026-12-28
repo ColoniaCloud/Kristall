@@ -21,7 +21,7 @@ import type {
   WorkshopAsset,
   WorkshopStockRoll,
 } from '@/lib/client-portal/workshop'
-import { describirAsset, PALABRAS_ACTIVO, type RubroDelTaller } from '@/lib/client-portal/taller-format'
+import { describirAsset, fromDatetimeLocal, PALABRAS_ACTIVO, type RubroDelTaller } from '@/lib/client-portal/taller-format'
 
 /**
  * Alta rápida de una orden: cliente → vehículo u obra → trabajo → turno.
@@ -103,9 +103,7 @@ export default function WorkOrderForm({
         body: JSON.stringify({
           workshopClientId: clientId,
           assetId: assetId || null,
-          // datetime-local da hora local sin zona; el Date lo interpreta como
-          // local y lo serializa en UTC, que es lo que el CRM espera.
-          scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+          scheduledAt: scheduledAt ? fromDatetimeLocal(scheduledAt) : null,
           priceQuoted,
           notes,
           items: lineas.map((l) => ({

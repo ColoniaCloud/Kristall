@@ -56,13 +56,13 @@ export const RECORRIDOS: Record<PantallaConRecorrido, PasoRecorrido[]> = {
       ancla: 'nav-turnos',
       titulo: 'Acá te entran los pedidos',
       texto:
-        'Tus clientes piden turno desde tu página pública y caen en esta bandeja. Vos confirmás o rechazás: la agenda no se llena sola.',
+        'Tus clientes piden turno desde tu página pública y caen en «Pedidos de turno». Vos confirmás o rechazás: la agenda no se llena sola.',
     },
     {
       ancla: 'nav-configuracion',
       titulo: 'Empezá por acá',
       texto:
-        'Tu página pública, tus servicios y tus horarios se configuran en esta pantalla. Es lo primero que conviene mirar.',
+        'Tu página pública, tus servicios y tus horarios se cargan en «Configuración». Es lo primero que conviene mirar.',
     },
   ],
 

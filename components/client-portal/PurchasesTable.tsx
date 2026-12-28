@@ -1,8 +1,10 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table'
+import { listaAngosta } from '@/components/client-portal/ListaAdaptable'
 import EmptyState from '@/components/client-portal/EmptyState'
 import StatusBadge from '@/components/common/StatusBadge'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { Purchase } from '@/lib/client-portal/api'
+
+const { Lista, Encabezado, Columna, Cuerpo, Fila, Celda, Etiqueta } = listaAngosta
 
 export default function PurchasesTable({ purchases }: { purchases: Purchase[] }) {
   if (purchases.length === 0) {
@@ -10,31 +12,32 @@ export default function PurchasesTable({ purchases }: { purchases: Purchase[] })
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Venta</TableHead>
-          <TableHead>Fecha</TableHead>
-          <TableHead>Productos</TableHead>
-          <TableHead>Total</TableHead>
-          <TableHead>Estado de pago</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <Lista>
+      <Encabezado>
+        <Columna>Venta</Columna>
+        <Columna>Fecha</Columna>
+        <Columna>Productos</Columna>
+        <Columna>Total</Columna>
+        <Columna>Estado de pago</Columna>
+      </Encabezado>
+      <Cuerpo>
         {purchases.map((p) => (
-          <TableRow key={p.id}>
-            <TableCell className="font-medium">{p.saleNumber}</TableCell>
-            <TableCell>{formatDate(p.createdAt)}</TableCell>
-            <TableCell className="whitespace-normal">
+          <Fila key={p.id}>
+            <Celda zona="titulo" className="font-medium">
+              <Etiqueta>Compra</Etiqueta>
+              {p.saleNumber}
+            </Celda>
+            <Celda zona="detalle">{formatDate(p.createdAt)}</Celda>
+            <Celda zona="detalle" className="@2xl:whitespace-normal">
               {p.items.map((i) => `${i.quantity}× ${i.productName}`).join(', ')}
-            </TableCell>
-            <TableCell>{formatCurrency(p.total)}</TableCell>
-            <TableCell>
+            </Celda>
+            <Celda zona="destacado">{formatCurrency(p.total)}</Celda>
+            <Celda zona="detalle">
               <StatusBadge status={p.paymentStatus} />
-            </TableCell>
-          </TableRow>
+            </Celda>
+          </Fila>
         ))}
-      </TableBody>
-    </Table>
+      </Cuerpo>
+    </Lista>
   )
 }
