@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { buildAlternates, DEFAULT_OG_IMAGE } from '@/lib/seo'
 import ProductsHero from '@/components/product/ProductsHero'
-import CatalogDownloadBar from '@/components/product/CatalogDownloadBar'
+import DatasheetDownloadBar from '@/components/product/DatasheetDownloadBar'
 import ProductsClient from '@/components/product/ProductsClient'
 import { setRequestLocale } from 'next-intl/server'
 
@@ -30,7 +30,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
   return (
     <div className="min-h-screen bg-[#F2F2F0]">
       <ProductsHero />
-      <CatalogDownloadBar />
+      <DatasheetDownloadBar />
       <ProductsClient />
     </div>
   )
