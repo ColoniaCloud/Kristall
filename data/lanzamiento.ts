@@ -62,7 +62,7 @@ export const LINEAS: Linea[] = [
     precio: 90,
     variantes: [
       { sku: 'KLS05', vlt: 5, ir: 49, uv: 99 },
-      { sku: 'KLS15', vlt: 15, ir: 40, uv: 92 },
+      { sku: 'KLS15', vlt: 15, ir: 35, uv: 96 },
     ],
     foto: '/Productos/destacadas/klass.png',
     logo: '/Productos/logo-linea/klass.svg',
@@ -116,8 +116,8 @@ export const LINEAS: Linea[] = [
     garantiaAnios: 5,
     precio: 200,
     variantes: [
-      { sku: 'KRE05', vlt: 5, ir: 25, uv: 99 },
-      { sku: 'KRE15', vlt: 15, ir: 23, uv: 99 },
+      { sku: 'KRE05', vlt: 5, ir: 30, uv: 99 },
+      { sku: 'KRE15', vlt: 15, ir: 29, uv: 99 },
     ],
     foto: '/Productos/destacadas/kore.png',
     logo: '/Productos/logo-linea/kore.svg',

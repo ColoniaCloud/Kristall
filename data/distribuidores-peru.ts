@@ -66,7 +66,7 @@ export const DESTACADAS: {
   {
     nombre: 'KReflect Silver',
     descripcion: 'Acabado espejado de alto rendimiento: reduce la ganancia térmica y aporta privacidad en superficies vidriadas.',
-    datos: '88–90% IR · 99% UV · 6 años',
+    datos: '86–94% IR · 76–92% UV · 6 años',
     foto: '/Productos/destacadas/kreflect.png',
     rubro: 'Arquitectura',
   },
@@ -79,7 +79,7 @@ export const TABLA: LineaPeru[] = [
   { slug: 'karbon', nombre: 'Karbon', tecnologia: 'Nanocarbono · 2 ply', vlt: '5 · 15', ir: '86%', uv: '99%', garantia: '10 años' },
   { slug: 'kore', nombre: 'Kore', tecnologia: 'Dyed + Sputtering · 2 ply', vlt: '5 · 15', ir: '—', uv: '99%', garantia: '5 años' },
   { slug: 'kron', nombre: 'Kron', tecnologia: 'Dyed · 1 ply', vlt: '5 · 15 · 50', ir: '11%', uv: '99%', garantia: '3 años' },
-  { slug: 'klass', nombre: 'Klass', tecnologia: 'Dyed · 1 ply', vlt: '5 · 15', ir: '40–49%', uv: '92–99%', garantia: '2 años' },
+  { slug: 'klass', nombre: 'Klass', tecnologia: 'Dyed · 1 ply', vlt: '5 · 15', ir: '35–49%', uv: '96–99%', garantia: '2 años' },
   { slug: 'ppf', nombre: 'PPF', tecnologia: 'TPU self-healing · 7.5 mil', vlt: 'Transparente', ir: '—', uv: '—', garantia: '10 años' },
 ]
 
@@ -89,7 +89,7 @@ export const TABLA: LineaPeru[] = [
  */
 export const TABLA_ARQUITECTURA: LineaPeru[] = [
   { slug: 'kaiser', nombre: 'Kaiser', tecnologia: 'Nanoceramic + sputtering · 2 ply', vlt: '70', ir: '98%', uv: '99%', garantia: '10 años' },
-  { slug: 'kreflect', nombre: 'KReflect Silver', tecnologia: 'Espejado · 2 ply', vlt: '5 · 15', ir: '88–90%', uv: '99%', garantia: '6 años' },
+  { slug: 'kreflect', nombre: 'KReflect Silver', tecnologia: 'Espejado · 2 ply', vlt: '5 · 15', ir: '86–94%', uv: '76–92%', garantia: '6 años' },
 ]
 
 export const POR_QUE: { titulo: string; texto: string }[] = [
